@@ -7,6 +7,7 @@ import {
 } from "@/lib/operate-checkout";
 
 const valid = {
+  product: "simpli_check" as const,
   seats: 2,
   turnstileToken: "token",
   firstName: "Ada",
@@ -61,6 +62,17 @@ describe("validateCheckOrder", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.body.billingAddress.line2).toBe("Suite 4");
+  });
+
+  it("builds a Simpli Archive order with one seat and no price", () => {
+    const result = validateCheckOrder({ ...valid, product: "simpli_archive", seats: 1 });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.body.product).toBe("simpli_archive");
+    expect(result.body.seats).toBe(1);
+    expect(result.body).not.toHaveProperty("price");
+    expect(result.body.billingAddress.country).toBe("US");
+    expect(result.body.billingAddress.postalCode).toBe("46628");
   });
 
   it("accepts a ZIP+4 and sends it as postalCode", () => {
@@ -148,6 +160,18 @@ describe("submitCheckOrder", () => {
     expect(result.kind).toBe("invalid");
     expect(result.detail).toMatch(/ZIP code/);
     expect(result.fields?.zip).toBe("Use 5 digits.");
+  });
+
+  it("maps a 422 product_unavailable response", async () => {
+    vi.stubGlobal("crypto", { randomUUID: () => "key" });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(JSON.stringify({ error: "product_unavailable" }), { status: 422 }),
+      ),
+    );
+    const result = await submitCheckOrder(bodyOf());
+    expect(result).toEqual({ ok: false, kind: "product_unavailable" });
   });
 
   it("returns unavailable for a 5xx response", async () => {

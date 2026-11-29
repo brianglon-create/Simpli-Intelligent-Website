@@ -1,4 +1,5 @@
-import { CheckoutLink, CheckoutPlaceholderNote } from "@/components/CheckoutLink";
+import { ArchiveAddonContact } from "@/components/ArchiveAddonContact";
+import { CheckoutLink } from "@/components/CheckoutLink";
 import { Countdown } from "@/components/Countdown";
 import { EmailUpdatesForm } from "@/components/forms/EmailUpdatesForm";
 import { MigrationHelpForm } from "@/components/forms/MigrationHelpForm";
@@ -7,7 +8,7 @@ import { Lockup } from "@/components/brand/Lockup";
 import { PersonalFollowUp } from "@/components/PersonalFollowUp";
 import { Section } from "@/components/Section";
 import { primaryButtonClass, secondaryButtonClass } from "@/components/classes";
-import { CHECK_ORDER_PATH, CHECKOUT } from "@/lib/checkout";
+import { ARCHIVE_ORDER_PATH, CHECK_ORDER_PATH } from "@/lib/checkout";
 import {
   CHECK_HEADLINE,
   CHECK_PRICE_LINE,
@@ -40,7 +41,7 @@ function ProductButtons({
 }) {
   return (
     <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-      <CheckoutLink href={CHECKOUT.archiveStandaloneUrl} className={buyClass}>
+      <CheckoutLink href={ARCHIVE_ORDER_PATH} className={buyClass}>
         {archiveLabel}
       </CheckoutLink>
       <CheckoutLink href={CHECK_ORDER_PATH} className={secondaryClass}>
@@ -72,9 +73,6 @@ export function HorizonLanding() {
           </p>
           <Countdown />
           <ProductButtons />
-          <div className="mt-4">
-            <CheckoutPlaceholderNote />
-          </div>
         </div>
       </section>
 
@@ -169,7 +167,7 @@ export function HorizonLanding() {
             <p className="mt-3 text-base leading-relaxed text-muted">
               First month, covering setup and the initial file transfer, then {usd(ARCHIVE_MONTHLY_USD)} per month.
             </p>
-            <CheckoutLink href={CHECKOUT.archiveStandaloneUrl} className={`${buyClass} mt-6`}>
+            <CheckoutLink href={ARCHIVE_ORDER_PATH} className={`${buyClass} mt-6`}>
               Get Simpli Archive
             </CheckoutLink>
           </div>
@@ -183,9 +181,7 @@ export function HorizonLanding() {
             <p className="mt-3 text-base leading-relaxed text-muted">
               Per month for Simpli Check customers. No setup fee.
             </p>
-            <CheckoutLink href={CHECKOUT.archiveAddonUrl} className={`${buyClass} mt-6`}>
-              Add Simpli Archive
-            </CheckoutLink>
+            <ArchiveAddonContact className={`${buyClass} mt-6`} />
           </div>
         </div>
       </Section>

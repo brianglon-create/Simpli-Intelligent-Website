@@ -1,4 +1,4 @@
-import { isConfiguredUrl, showDraftCheckoutNote } from "@/lib/checkout";
+import { isConfiguredUrl } from "@/lib/checkout";
 
 export function CheckoutLink({
   href,
@@ -20,15 +20,5 @@ export function CheckoutLink({
     >
       {children}
     </a>
-  );
-}
-
-export function CheckoutPlaceholderNote({ id }: { id?: string }) {
-  if (!showDraftCheckoutNote()) return null;
-  return (
-    <p id={id} className="max-w-2xl text-sm leading-relaxed text-muted">
-      Simpli Archive checkout is not connected on this draft. Those buy buttons use
-      placeholder links, and an Archive purchase cannot be completed here.
-    </p>
   );
 }

@@ -10,8 +10,8 @@
  * - NEXT_PUBLIC_LOGIN_URL → loginUrl (defaults to the live Simpli Check sign-in)
  * - NEXT_PUBLIC_TERMS_URL → termsUrl (defaults to /legal/terms)
  *
- * Until a product checkout URL is set, buy buttons stay on a placeholder
- * and the draft must not be read as a working checkout.
+ * Simpli Check buy buttons open /check/order. Standalone Simpli Archive buy
+ * buttons open /archive/order. The add-on is a contact link, not a checkout.
  */
 
 function readPublic(name: string): string | undefined {
@@ -27,8 +27,11 @@ export const UNCONFIGURED_URL = "unconfigured";
 /** Live Simpli Check customer sign-in. Checkout URLs stay unset until Stripe is live. */
 export const SIMPLI_CHECK_SIGN_IN_URL = "https://app.simpliintelligent.com/sign-in";
 
-/** Simpli Check buy buttons open this order form. Archive buttons stay on placeholders. */
+/** Simpli Check buy buttons open this order form. */
 export const CHECK_ORDER_PATH = "/check/order";
+
+/** Standalone Simpli Archive buy buttons open this order form. */
+export const ARCHIVE_ORDER_PATH = "/archive/order";
 
 export const CHECKOUT = {
   simpliCheckUrl:

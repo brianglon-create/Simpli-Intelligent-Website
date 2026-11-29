@@ -12,17 +12,31 @@ import {
   submitCheckOrder,
   validateCheckOrder,
   type OrderFailureKind,
+  type OrderProduct,
 } from "@/lib/operate-checkout";
 
 type SeatChoice = 1 | 2 | 3 | 4 | "more";
 
-const FAILURE_COPY: Record<OrderFailureKind, string> = {
-  network:
-    "We couldn't reach Simpli Check checkout. If this is a preview, open simpliintelligent.com and start the order there. If you are already on the live site, check your connection and try again.",
-  unavailable: `Simpli Check checkout is unavailable right now. Email ${SITE.contactEmail} and we'll help you start.`,
-  invalid: "Check the form and try again.",
-  incomplete: `The order did not return a next step. Email ${SITE.contactEmail} and we'll help you start Simpli Check.`,
-};
+function productName(product: OrderProduct): string {
+  return product === "simpli_archive" ? "Simpli Archive" : "Simpli Check";
+}
+
+function failureMessage(product: OrderProduct, kind: OrderFailureKind): string {
+  const name = productName(product);
+  if (kind === "network") {
+    return `We couldn't reach ${name} checkout. If this is a preview, open simpliintelligent.com and start the order there. If you are already on the live site, check your connection and try again.`;
+  }
+  if (kind === "unavailable") {
+    return `${name} checkout is unavailable right now. Email ${SITE.contactEmail} and we'll help you start.`;
+  }
+  if (kind === "incomplete") {
+    return `The order did not return a next step. Email ${SITE.contactEmail} and we'll help you start ${name}.`;
+  }
+  if (kind === "product_unavailable") {
+    return `${name} checkout isn't available yet. Please contact us.`;
+  }
+  return "Check the form and try again.";
+}
 
 function Field({
   id,
@@ -50,7 +64,7 @@ function Field({
   );
 }
 
-export function CheckOrderForm() {
+export function OrderForm({ product }: { product: OrderProduct }) {
   const [seats, setSeats] = useState<SeatChoice>(1);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -67,6 +81,7 @@ export function CheckOrderForm() {
   const [resetSignal, setResetSignal] = useState(0);
   const [fields, setFields] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [failureKind, setFailureKind] = useState<OrderFailureKind | null>(null);
   const [pending, setPending] = useState(false);
   const lock = useRef(false);
 
@@ -79,10 +94,13 @@ export function CheckOrderForm() {
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (lock.current || seats === "more") return;
+    const seatCount = product === "simpli_archive" ? 1 : seats;
+    if (lock.current || seatCount === "more") return;
     setFormError(null);
+    setFailureKind(null);
     const result = validateCheckOrder({
-      seats,
+      product,
+      seats: seatCount,
       turnstileToken,
       firstName,
       lastName,
@@ -113,11 +131,15 @@ export function CheckOrderForm() {
     setTurnstileToken("");
     setResetSignal((value) => value + 1);
     setFields(order.fields ?? {});
-    setFormError(order.detail || FAILURE_COPY[order.kind]);
+    setFailureKind(order.kind);
+    setFormError(order.kind === "product_unavailable" ? null : order.detail || failureMessage(product, order.kind));
   }
+
+  const unavailable = failureKind === "product_unavailable";
 
   return (
     <form className="max-w-2xl space-y-6" onSubmit={onSubmit} noValidate aria-busy={pending}>
+      {product === "simpli_check" ? (
       <fieldset>
         <legend className="text-sm font-semibold text-navy">Inspectors</legend>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -150,8 +172,9 @@ export function CheckOrderForm() {
           </p>
         ) : null}
       </fieldset>
+      ) : null}
 
-      {seats === "more" ? (
+      {product === "simpli_check" && seats === "more" ? (
         <p className="text-base leading-relaxed text-navy">
           <Link href="/#contact" className="font-semibold text-blue underline-offset-2 hover:underline">
             Contact us for 5 or more inspectors
@@ -160,8 +183,14 @@ export function CheckOrderForm() {
       ) : (
         <>
           <p className="text-base text-navy">
-            <span className="font-semibold">Early Adopter.</span>{" "}
-            ${CHECK_SEAT_PRICE_USD} × {seats} = ${checkOrderTotalUsd(seats)} per month
+            {product === "simpli_archive" ? (
+              <span className="font-semibold">$29 first month, then $9.99/month</span>
+            ) : (
+              <>
+                <span className="font-semibold">Early Adopter.</span>{" "}
+                ${CHECK_SEAT_PRICE_USD} × {seats === "more" ? 1 : seats} = ${checkOrderTotalUsd(seats === "more" ? 1 : seats)} per month
+              </>
+            )}
           </p>
 
           <div className="grid gap-5 sm:grid-cols-2">
@@ -297,10 +326,20 @@ export function CheckOrderForm() {
           <p className="text-base leading-relaxed text-navy">
             You&apos;ll review and sign the{" "}
             <a href="/legal" className="font-semibold text-blue underline-offset-2 hover:underline">
-              Simpli Check agreement
+              {productName(product)} agreement
             </a>{" "}
             on the next step.
           </p>
+
+          {unavailable ? (
+            <p className="text-sm text-danger" role="alert">
+              {productName(product)} checkout isn&apos;t available yet. Please{" "}
+              <Link href="/#contact" className="font-semibold underline-offset-2 hover:underline">
+                contact us
+              </Link>
+              .
+            </p>
+          ) : null}
 
           {formError ? (
             <p className="text-sm text-danger" role="alert">
@@ -315,4 +354,8 @@ export function CheckOrderForm() {
       )}
     </form>
   );
+}
+
+export function CheckOrderForm() {
+  return <OrderForm product="simpli_check" />;
 }

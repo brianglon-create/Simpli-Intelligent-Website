@@ -1,6 +1,7 @@
 import { Advantages } from "@/components/Advantages";
 import { CheckHeadline } from "@/components/CheckHeadline";
-import { CheckoutLink, CheckoutPlaceholderNote } from "@/components/CheckoutLink";
+import { ArchiveAddonContact } from "@/components/ArchiveAddonContact";
+import { CheckoutLink } from "@/components/CheckoutLink";
 import { EmailUpdatesForm } from "@/components/forms/EmailUpdatesForm";
 import { MigrationHelpForm } from "@/components/forms/MigrationHelpForm";
 import { CheckWalkthrough } from "@/components/marketing/CheckWalkthrough";
@@ -59,9 +60,6 @@ export function CheckLanding() {
             </a>
           </div>
           <p className="mt-4 text-base font-medium text-navy">{CHECK_PRICE_LINE}</p>
-          <div className="mt-3">
-            <CheckoutPlaceholderNote />
-          </div>
           <figure className="mx-auto mt-8 max-w-3xl">
             <ProductShot shot={checkShot("03")} sizes="(min-width: 768px) 720px, 100vw" />
             <figcaption className="mt-3 text-sm leading-relaxed text-muted">
@@ -226,12 +224,7 @@ export function CheckLanding() {
             <CheckoutLink href={CHECK_ORDER_PATH} className={buyClass}>
               Get Simpli Check
             </CheckoutLink>
-            <CheckoutLink href={CHECKOUT.archiveAddonUrl} className={secondaryClass}>
-              Add Simpli Archive
-            </CheckoutLink>
-          </div>
-          <div className="mt-4">
-            <CheckoutPlaceholderNote id="checkout-note-pricing" />
+            <ArchiveAddonContact className={secondaryClass} />
           </div>
           <p className="mt-4 text-sm text-muted">
             <a href="/welcome" className="font-medium text-navy underline-offset-2 hover:underline">

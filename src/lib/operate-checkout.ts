@@ -38,8 +38,10 @@ export type CheckOrderAddress = {
   country: "US";
 };
 
+export type OrderProduct = "simpli_check" | "simpli_archive";
+
 export type CheckOrderBody = {
-  product: "simpli_check";
+  product: OrderProduct;
   seats: number;
   turnstileToken: string;
   contact: CheckOrderContact;
@@ -49,6 +51,7 @@ export type CheckOrderBody = {
 };
 
 export type CheckOrderInput = {
+  product: OrderProduct;
   seats: number;
   turnstileToken: string;
   firstName: string;
@@ -63,7 +66,12 @@ export type CheckOrderInput = {
   zip: string;
 };
 
-export type OrderFailureKind = "network" | "unavailable" | "invalid" | "incomplete";
+export type OrderFailureKind =
+  | "network"
+  | "unavailable"
+  | "invalid"
+  | "incomplete"
+  | "product_unavailable";
 
 export type OrderResult =
   | { ok: true; orderUrl: string }
@@ -100,7 +108,9 @@ export function validateCheckOrder(
   const zip = input.zip.trim();
   const turnstileToken = input.turnstileToken.trim();
 
-  if (!Number.isInteger(input.seats) || input.seats < CHECK_SEAT_MIN || input.seats > CHECK_SEAT_MAX) {
+  if (input.product === "simpli_archive") {
+    if (input.seats !== 1) fields.seats = "Simpli Archive is ordered for one account.";
+  } else if (!Number.isInteger(input.seats) || input.seats < CHECK_SEAT_MIN || input.seats > CHECK_SEAT_MAX) {
     fields.seats = "Choose 1 to 4 inspectors.";
   }
   if (!firstName) fields.firstName = "Enter a first name.";
@@ -128,7 +138,7 @@ export function validateCheckOrder(
   return {
     ok: true,
     body: {
-      product: "simpli_check",
+      product: input.product,
       seats: input.seats,
       turnstileToken,
       contact: { firstName, lastName, email, phone },
@@ -192,7 +202,24 @@ export async function submitCheckOrder(body: CheckOrderBody): Promise<OrderResul
     return { ok: false, kind: "incomplete" };
   }
 
+  if (response.status === 422 && isProductUnavailable(parsed)) {
+    return { ok: false, kind: "product_unavailable" };
+  }
+
   const extra = detailFrom(parsed);
   if (response.status >= 500) return { ok: false, kind: "unavailable", ...extra };
   return { ok: false, kind: "invalid", ...extra };
+}
+
+function isProductUnavailable(parsed: unknown): boolean {
+  if (!parsed || typeof parsed !== "object") return false;
+  const record = parsed as Record<string, unknown>;
+  const tokens = [record.error, record.code, record.type, record.reason, record.message];
+  if (tokens.includes("product_unavailable")) return true;
+  const nested = record.error;
+  if (nested && typeof nested === "object") {
+    const error = nested as Record<string, unknown>;
+    return error.code === "product_unavailable" || error.type === "product_unavailable";
+  }
+  return false;
 }

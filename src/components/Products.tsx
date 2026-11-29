@@ -1,6 +1,6 @@
 import { CheckoutLink } from "@/components/CheckoutLink";
 import { primaryButtonClass } from "@/components/classes";
-import { CHECK_ORDER_PATH, CHECKOUT } from "@/lib/checkout";
+import { ARCHIVE_ORDER_PATH, CHECK_ORDER_PATH } from "@/lib/checkout";
 import { PRODUCTS } from "@/lib/site";
 
 const categoryInk = {
@@ -62,7 +62,7 @@ export function Products() {
                 ) : null}
                 {product.id === "archive" ? (
                   <CheckoutLink
-                    href={CHECKOUT.archiveStandaloneUrl}
+                    href={ARCHIVE_ORDER_PATH}
                     className={`${primaryButtonClass} w-full justify-center`}
                   >
                     Get Simpli Archive
