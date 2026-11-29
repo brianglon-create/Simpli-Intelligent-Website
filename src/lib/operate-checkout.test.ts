@@ -47,7 +47,7 @@ describe("validateCheckOrder", () => {
         line1: "123 Main",
         city: "South Bend",
         state: "IN",
-        zip: "46628",
+        postalCode: "46628",
         country: "US",
       },
       source: "website",
@@ -61,6 +61,14 @@ describe("validateCheckOrder", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.body.billingAddress.line2).toBe("Suite 4");
+  });
+
+  it("accepts a ZIP+4 and sends it as postalCode", () => {
+    const result = validateCheckOrder({ ...valid, zip: "46628-1234" });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.body.billingAddress.postalCode).toBe("46628-1234");
+    expect(result.body.billingAddress).not.toHaveProperty("zip");
   });
 
   it("rejects a short phone, a long zip, and a state that is not two letters", () => {
@@ -129,7 +137,7 @@ describe("submitCheckOrder", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
-        new Response(JSON.stringify({ message: "ZIP code is not valid.", errors: { zip: "Use 5 digits." } }), {
+        new Response(JSON.stringify({ message: "ZIP code is not valid.", fields: { postalCode: "Use 5 digits." } }), {
           status: 422,
         }),
       ),

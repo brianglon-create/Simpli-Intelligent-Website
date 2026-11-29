@@ -265,7 +265,7 @@ export function CheckOrderForm() {
                 name="zip"
                 inputMode="numeric"
                 autoComplete="postal-code"
-                maxLength={5}
+                maxLength={10}
                 value={zip}
                 onChange={(event) => setZip(event.target.value)}
               />

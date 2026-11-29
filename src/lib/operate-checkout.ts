@@ -34,7 +34,7 @@ export type CheckOrderAddress = {
   line2?: string;
   city: string;
   state: string;
-  zip: string;
+  postalCode: string;
   country: "US";
 };
 
@@ -111,7 +111,7 @@ export function validateCheckOrder(
   if (!line1) fields.line1 = "Enter the street address.";
   if (!city) fields.city = "Enter the city.";
   if (!isUsStateCode(state)) fields.state = "Choose a state.";
-  if (!/^\d{5}$/.test(zip)) fields.zip = "Enter a 5-digit ZIP code.";
+  if (!/^\d{5}(?:-\d{4})?$/.test(zip)) fields.zip = "Enter a 5-digit ZIP code.";
   if (!turnstileToken) fields.turnstileToken = "Complete the security check.";
 
   if (Object.keys(fields).length > 0) return { ok: false, fields };
@@ -120,7 +120,7 @@ export function validateCheckOrder(
     line1,
     city,
     state,
-    zip,
+    postalCode: zip,
     country: "US",
   };
   if (line2) billingAddress.line2 = line2;
@@ -153,8 +153,9 @@ function detailFrom(body: unknown): { detail?: string; fields?: Record<string, s
   if (!source || typeof source !== "object") return { detail };
   const fields: Record<string, string> = {};
   for (const [key, value] of Object.entries(source)) {
-    if (typeof value === "string" && value.trim()) fields[key] = value.trim().slice(0, 180);
-    else if (Array.isArray(value) && typeof value[0] === "string") fields[key] = value[0].trim().slice(0, 180);
+    const fieldKey = key === "postalCode" ? "zip" : key;
+    if (typeof value === "string" && value.trim()) fields[fieldKey] = value.trim().slice(0, 180);
+    else if (Array.isArray(value) && typeof value[0] === "string") fields[fieldKey] = value[0].trim().slice(0, 180);
   }
   return { detail, fields: Object.keys(fields).length ? fields : undefined };
 }
