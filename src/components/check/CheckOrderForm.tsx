@@ -23,7 +23,7 @@ function productName(product: OrderProduct): string {
   return product === "simpli_archive" ? "Simpli Archive" : "Simpli Check";
 }
 
-function failureMessage(product: OrderProduct, kind: OrderFailureKind): string {
+export function failureMessage(product: OrderProduct, kind: OrderFailureKind): string {
   const name = productName(product);
   if (kind === "network") {
     return `We couldn't reach ${name} checkout. If this is a preview, open simpliintelligent.com and start the order there. If you are already on the live site, check your connection and try again.`;
@@ -40,10 +40,17 @@ function failureMessage(product: OrderProduct, kind: OrderFailureKind): string {
   if (kind === "turnstile_failed") return "The security check failed. Refresh the page and try again.";
   if (kind === "origin_not_allowed") return "Please start your order on simpliintelligent.com.";
   if (kind === "already_subscribed") {
-    return "This email already has an active subscription. Contact us or sign in.";
+    return product === "simpli_archive"
+      ? "Your company already has Simpli Check or Simpli Archive. Contact us to add Simpli Archive to your account."
+      : "Your company already has Simpli Check. Sign in or contact us.";
   }
   if (kind === "order_pending") {
     return "An unpaid order is already waiting. Check your email for the order link, or contact us.";
+  }
+  if (kind === "seats_out_of_range") {
+    return product === "simpli_check"
+      ? "Choose 1 to 4 inspectors."
+      : "Something went wrong, refresh and try again.";
   }
   if (kind === "idempotency_conflict") return "Refresh the page and try again.";
   if (kind === "rate_limited") return "Too many attempts. Wait a minute and try again.";
@@ -149,9 +156,19 @@ export function OrderForm({ product }: { product: OrderProduct }) {
     setPending(false);
     setTurnstileToken("");
     setResetSignal((value) => value + 1);
-    setFields(order.fields ?? {});
-    setFailureKind(order.kind);
-    setFormError(linkedFailure(order.kind) ? null : failureMessage(product, order.kind));
+    if (order.kind === "seats_out_of_range" && product === "simpli_check") {
+      setFields({ seats: failureMessage(product, order.kind) });
+      setFailureKind(order.kind);
+      setFormError(null);
+    } else if (order.kind === "seats_out_of_range") {
+      setFields({});
+      setFailureKind(order.kind);
+      setFormError(failureMessage(product, order.kind));
+    } else {
+      setFields(order.fields ?? {});
+      setFailureKind(order.kind);
+      setFormError(linkedFailure(order.kind) ? null : failureMessage(product, order.kind));
+    }
   }
 
   const unavailable = failureKind === "product_unavailable";
@@ -361,16 +378,25 @@ export function OrderForm({ product }: { product: OrderProduct }) {
               .
             </p>
           ) : null}
-          {subscribed ? (
+          {subscribed && product === "simpli_archive" ? (
             <p className="text-sm text-danger" role="alert">
-              This email already has an active subscription.{" "}
+              Your company already has Simpli Check or Simpli Archive.{" "}
               <Link href="/#contact" className="font-semibold underline-offset-2 hover:underline">
                 Contact us
               </Link>{" "}
-              or{" "}
+              to add Simpli Archive to your account.
+            </p>
+          ) : null}
+          {subscribed && product === "simpli_check" ? (
+            <p className="text-sm text-danger" role="alert">
+              Your company already has Simpli Check.{" "}
               <a href={CHECKOUT.loginUrl} className="font-semibold underline-offset-2 hover:underline">
-                sign in
-              </a>
+                Sign in
+              </a>{" "}
+              or{" "}
+              <Link href="/#contact" className="font-semibold underline-offset-2 hover:underline">
+                contact us
+              </Link>
               .
             </p>
           ) : null}

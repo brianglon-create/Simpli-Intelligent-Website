@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { CheckOrderForm, OrderForm } from "@/components/check/CheckOrderForm";
+import { CheckOrderForm, failureMessage, OrderForm } from "@/components/check/CheckOrderForm";
 import { ArchiveLanding } from "@/components/marketing/ArchiveLanding";
 import { CheckLanding } from "@/components/marketing/CheckLanding";
 
@@ -29,6 +29,30 @@ describe("Check order form", () => {
     );
     expect(screen.queryByRole("button", { name: "Continue" })).not.toBeInTheDocument();
     expect(screen.queryByText(/\$49 ×/)).not.toBeInTheDocument();
+  });
+});
+
+describe("Operate error copy", () => {
+  it("uses the product-specific messages for seats and an existing subscription", () => {
+    expect(failureMessage("simpli_check", "seats_out_of_range")).toBe("Choose 1 to 4 inspectors.");
+    expect(failureMessage("simpli_archive", "seats_out_of_range")).toBe(
+      "Something went wrong, refresh and try again.",
+    );
+    expect(failureMessage("simpli_check", "already_subscribed")).toBe(
+      "Your company already has Simpli Check. Sign in or contact us.",
+    );
+    expect(failureMessage("simpli_archive", "already_subscribed")).toBe(
+      "Your company already has Simpli Check or Simpli Archive. Contact us to add Simpli Archive to your account.",
+    );
+    expect(failureMessage("simpli_check", "order_pending")).toBe(
+      "An unpaid order is already waiting. Check your email for the order link, or contact us.",
+    );
+    expect(failureMessage("simpli_archive", "unavailable")).toBe(
+      "Simpli Archive checkout is unavailable right now. Email hello@simpliintelligent.com and we'll help you start.",
+    );
+    expect(failureMessage("simpli_check", "unavailable")).toBe(
+      "Simpli Check checkout is unavailable right now. Email hello@simpliintelligent.com and we'll help you start.",
+    );
   });
 });
 

@@ -111,7 +111,8 @@ export type OrderFailureKind =
   | "already_subscribed"
   | "order_pending"
   | "idempotency_conflict"
-  | "rate_limited";
+  | "rate_limited"
+  | "seats_out_of_range";
 
 export type OrderResult =
   | { ok: true; orderUrl: string }
@@ -314,6 +315,8 @@ export async function submitCheckOrder(body: CheckOrderBody, idempotencyKey: str
       return { ok: false, kind: "already_subscribed" };
     case "order_pending":
       return { ok: false, kind: "order_pending" };
+    case "seats_out_of_range":
+      return { ok: false, kind: "seats_out_of_range" };
     case "idempotency_conflict":
       return { ok: false, kind: "idempotency_conflict" };
     case "rate_limited":

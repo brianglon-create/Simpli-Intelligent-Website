@@ -220,6 +220,15 @@ describe("submitCheckOrder", () => {
     });
   });
 
+  it("maps seats_out_of_range and does not follow an order link", async () => {
+    respond(422, {
+      error: { code: "seats_out_of_range", message: "Seat count is outside 1–4.", fields: { seats: "Seat count is outside 1–4." } },
+      orderUrl: "https://simpli-operate.vercel.app/order/ignored",
+    });
+    const result = await submitCheckOrder(bodyOf(), "key-1");
+    expect(result).toEqual({ ok: false, kind: "seats_out_of_range" });
+  });
+
   it("maps product_unavailable from the error envelope", async () => {
     respond(422, { error: { code: "product_unavailable", message: "Not sold." } });
     const result = await submitCheckOrder(bodyOf(), "key-1");
@@ -239,10 +248,22 @@ describe("submitCheckOrder", () => {
     expect(result).toEqual({ ok: false, kind: code });
   });
 
-  it("returns unavailable for checkout_unavailable and other 5xx responses", async () => {
+  it("does not redirect when a 409 includes an order link", async () => {
+    const orderUrl = "https://simpli-operate.vercel.app/order/should-not-use";
+    respond(409, { error: { code: "already_subscribed", message: "Already subscribed." }, orderUrl });
+    const subscribed = await submitCheckOrder(bodyOf(), "key-1");
+    expect(subscribed).toEqual({ ok: false, kind: "already_subscribed" });
+    respond(409, { error: { code: "order_pending", message: "Unpaid order." }, orderUrl });
+    const pending = await submitCheckOrder(bodyOf(), "key-1");
+    expect(pending).toEqual({ ok: false, kind: "order_pending" });
+  });
+
+  it("uses the same unavailable result for internal_error and checkout_unavailable", async () => {
     respond(503, { error: { code: "checkout_unavailable", message: "Storage is down." } });
-    expect(await submitCheckOrder(bodyOf(), "key-1")).toEqual({ ok: false, kind: "unavailable" });
-    respond(500, { error: { code: "internal_error", message: "Save failed." } });
-    expect(await submitCheckOrder(bodyOf(), "key-1")).toEqual({ ok: false, kind: "unavailable" });
+    const unavailable = await submitCheckOrder(bodyOf(), "key-1");
+    respond(500, { error: { code: "internal_error", message: "Save failed." }, orderUrl: "https://simpli-operate.vercel.app/order/nope" });
+    const internal = await submitCheckOrder(bodyOf(), "key-1");
+    expect(unavailable).toEqual({ ok: false, kind: "unavailable" });
+    expect(internal).toEqual(unavailable);
   });
 });
