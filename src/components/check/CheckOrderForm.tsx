@@ -6,9 +6,11 @@ import { TurnstileField } from "@/components/check/TurnstileField";
 import { inputClass, primaryButtonClass } from "@/components/classes";
 import { SITE } from "@/lib/site";
 import { US_STATES } from "@/lib/us-states";
+import { CHECKOUT } from "@/lib/checkout";
 import {
   CHECK_SEAT_PRICE_USD,
   checkOrderTotalUsd,
+  idempotencyAttempt,
   submitCheckOrder,
   validateCheckOrder,
   type OrderFailureKind,
@@ -35,7 +37,21 @@ function failureMessage(product: OrderProduct, kind: OrderFailureKind): string {
   if (kind === "product_unavailable") {
     return `${name} checkout isn't available yet. Please contact us.`;
   }
+  if (kind === "turnstile_failed") return "The security check failed. Refresh the page and try again.";
+  if (kind === "origin_not_allowed") return "Please start your order on simpliintelligent.com.";
+  if (kind === "already_subscribed") {
+    return "This email already has an active subscription. Contact us or sign in.";
+  }
+  if (kind === "order_pending") {
+    return "An unpaid order is already waiting. Check your email for the order link, or contact us.";
+  }
+  if (kind === "idempotency_conflict") return "Refresh the page and try again.";
+  if (kind === "rate_limited") return "Too many attempts. Wait a minute and try again.";
   return "Check the form and try again.";
+}
+
+function linkedFailure(kind: OrderFailureKind): boolean {
+  return kind === "product_unavailable" || kind === "already_subscribed" || kind === "order_pending";
 }
 
 function Field({
@@ -84,6 +100,7 @@ export function OrderForm({ product }: { product: OrderProduct }) {
   const [failureKind, setFailureKind] = useState<OrderFailureKind | null>(null);
   const [pending, setPending] = useState(false);
   const lock = useRef(false);
+  const attempt = useRef<{ key: string; payload: string } | null>(null);
 
   const inputProps = (id: string) => ({
     id,
@@ -119,9 +136,11 @@ export function OrderForm({ product }: { product: OrderProduct }) {
       return;
     }
     setFields({});
+    const nextAttempt = idempotencyAttempt(attempt.current, result.body);
+    attempt.current = nextAttempt;
     lock.current = true;
     setPending(true);
-    const order = await submitCheckOrder(result.body);
+    const order = await submitCheckOrder(result.body, nextAttempt.key);
     if (order.ok) {
       window.location.assign(order.orderUrl);
       return;
@@ -132,10 +151,12 @@ export function OrderForm({ product }: { product: OrderProduct }) {
     setResetSignal((value) => value + 1);
     setFields(order.fields ?? {});
     setFailureKind(order.kind);
-    setFormError(order.kind === "product_unavailable" ? null : order.detail || failureMessage(product, order.kind));
+    setFormError(linkedFailure(order.kind) ? null : failureMessage(product, order.kind));
   }
 
   const unavailable = failureKind === "product_unavailable";
+  const subscribed = failureKind === "already_subscribed";
+  const pendingOrder = failureKind === "order_pending";
 
   return (
     <form className="max-w-2xl space-y-6" onSubmit={onSubmit} noValidate aria-busy={pending}>
@@ -334,6 +355,28 @@ export function OrderForm({ product }: { product: OrderProduct }) {
           {unavailable ? (
             <p className="text-sm text-danger" role="alert">
               {productName(product)} checkout isn&apos;t available yet. Please{" "}
+              <Link href="/#contact" className="font-semibold underline-offset-2 hover:underline">
+                contact us
+              </Link>
+              .
+            </p>
+          ) : null}
+          {subscribed ? (
+            <p className="text-sm text-danger" role="alert">
+              This email already has an active subscription.{" "}
+              <Link href="/#contact" className="font-semibold underline-offset-2 hover:underline">
+                Contact us
+              </Link>{" "}
+              or{" "}
+              <a href={CHECKOUT.loginUrl} className="font-semibold underline-offset-2 hover:underline">
+                sign in
+              </a>
+              .
+            </p>
+          ) : null}
+          {pendingOrder ? (
+            <p className="text-sm text-danger" role="alert">
+              An unpaid order is already waiting. Check your email for the order link, or{" "}
               <Link href="/#contact" className="font-semibold underline-offset-2 hover:underline">
                 contact us
               </Link>

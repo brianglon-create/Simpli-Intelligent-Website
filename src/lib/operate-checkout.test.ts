@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   OPERATE_CHECKOUT_URL,
+  checkoutBodySchema,
+  idempotencyAttempt,
   submitCheckOrder,
   validateCheckOrder,
   type CheckOrderBody,
@@ -51,8 +53,9 @@ describe("validateCheckOrder", () => {
         postalCode: "46628",
         country: "US",
       },
-      source: "website",
+      source: { utm_source: "site" },
     });
+    expect(checkoutBodySchema.safeParse(result.body).success).toBe(true);
     expect(result.body).not.toHaveProperty("price");
     expect(JSON.stringify(result.body)).not.toMatch(/price|amount|total/i);
   });
@@ -102,82 +105,144 @@ describe("validateCheckOrder", () => {
   });
 });
 
+describe("idempotencyAttempt", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("reuses the key for the same payload and mints a new one when it changes", () => {
+    const keys = ["key-1", "key-2"];
+    vi.stubGlobal("crypto", { randomUUID: () => keys.shift() });
+    const body = bodyOf();
+    const first = idempotencyAttempt(null, body);
+    const retry = idempotencyAttempt(first, { ...body, turnstileToken: "next-token" });
+    const changed = idempotencyAttempt(retry, { ...body, seats: 3 });
+    expect(first.key).toBe("key-1");
+    expect(retry).toEqual(first);
+    expect(changed.key).toBe("key-2");
+    expect(changed.payload).not.toBe(first.payload);
+  });
+});
+
 describe("submitCheckOrder", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+    delete process.env.NEXT_PUBLIC_OPERATE_ORDER_ORIGINS;
   });
 
-  it("posts json with a new idempotency key and redirects on 201", async () => {
-    const keys = ["key-1", "key-2"];
-    vi.stubGlobal("crypto", { randomUUID: () => keys.shift() });
+  function respond(status: number, body: unknown) {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(JSON.stringify(body), {
+          status,
+          headers: { "Content-Type": "application/json" },
+        }),
+      ),
+    );
+  }
+
+  it("posts the allowed order and sends the caller's idempotency key", async () => {
     const fetchMock = vi.fn(async () =>
-      new Response(JSON.stringify({ orderUrl: "https://pay.example/order", orderId: "ord_1", status: "created" }), {
-        status: 201,
-        headers: { "Content-Type": "application/json" },
-      }),
+      new Response(
+        JSON.stringify({
+          orderUrl: "https://simpli-operate.vercel.app/order/abc",
+          orderId: "ord_1",
+          status: "created",
+        }),
+        { status: 201, headers: { "Content-Type": "application/json" } },
+      ),
     );
     vi.stubGlobal("fetch", fetchMock);
-
-    const first = await submitCheckOrder(bodyOf());
-    const second = await submitCheckOrder(bodyOf());
-    expect(first).toEqual({ ok: true, orderUrl: "https://pay.example/order" });
+    const body = bodyOf();
+    const first = await submitCheckOrder(body, "key-1");
+    const second = await submitCheckOrder(body, "key-1");
+    expect(first).toEqual({ ok: true, orderUrl: "https://simpli-operate.vercel.app/order/abc" });
     expect(second.ok).toBe(true);
-
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe(OPERATE_CHECKOUT_URL);
-    expect(init.method).toBe("POST");
     const headers = init.headers as Record<string, string>;
     expect(headers["Content-Type"]).toBe("application/json");
     expect(headers["Idempotency-Key"]).toBe("key-1");
     const secondHeaders = (fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].headers as Record<string, string>;
-    expect(secondHeaders["Idempotency-Key"]).toBe("key-2");
-    expect(JSON.parse(String(init.body))).not.toHaveProperty("price");
+    expect(secondHeaders["Idempotency-Key"]).toBe("key-1");
+    expect(JSON.parse(String(init.body)).source).toEqual({ utm_source: "site" });
+  });
+
+  it("refuses an order link on an unknown origin", async () => {
+    respond(201, { orderUrl: "https://evil.example/phish", orderId: "ord_1", status: "created" });
+    const result = await submitCheckOrder(bodyOf(), "key-1");
+    expect(result).toEqual({ ok: false, kind: "incomplete" });
+  });
+
+  it("accepts an order link on an origin from the env allowlist", async () => {
+    process.env.NEXT_PUBLIC_OPERATE_ORDER_ORIGINS = "https://operate.simpliintelligent.com";
+    respond(201, {
+      orderUrl: "https://operate.simpliintelligent.com/order/abc",
+      orderId: "ord_1",
+      status: "created",
+    });
+    const result = await submitCheckOrder(bodyOf(), "key-1");
+    expect(result).toEqual({
+      ok: true,
+      orderUrl: "https://operate.simpliintelligent.com/order/abc",
+    });
   });
 
   it("returns a network failure when the browser cannot reach checkout", async () => {
-    vi.stubGlobal("crypto", { randomUUID: () => "key" });
     vi.stubGlobal("fetch", vi.fn(async () => {
       throw new TypeError("Failed to fetch");
     }));
-    const result = await submitCheckOrder(bodyOf());
+    const result = await submitCheckOrder(bodyOf(), "key-1");
     expect(result).toEqual({ ok: false, kind: "network" });
   });
 
-  it("returns validation detail for a 4xx response", async () => {
-    vi.stubGlobal("crypto", { randomUUID: () => "key" });
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () =>
-        new Response(JSON.stringify({ message: "ZIP code is not valid.", fields: { postalCode: "Use 5 digits." } }), {
-          status: 422,
-        }),
-      ),
-    );
-    const result = await submitCheckOrder(bodyOf());
-    expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.kind).toBe("invalid");
-    expect(result.detail).toMatch(/ZIP code/);
-    expect(result.fields?.zip).toBe("Use 5 digits.");
+  it("maps validation_failed fields from the error envelope", async () => {
+    respond(422, {
+      error: {
+        code: "validation_failed",
+        message: "Check the highlighted fields.",
+        fields: {
+          "contact.email": "Invalid email",
+          "billingAddress.postalCode": "Use a US ZIP code.",
+        },
+      },
+    });
+    const result = await submitCheckOrder(bodyOf(), "key-1");
+    expect(result).toEqual({
+      ok: false,
+      kind: "invalid",
+      fields: {
+        email: "Invalid email",
+        zip: "Use a US ZIP code.",
+      },
+    });
   });
 
-  it("maps a 422 product_unavailable response", async () => {
-    vi.stubGlobal("crypto", { randomUUID: () => "key" });
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () =>
-        new Response(JSON.stringify({ error: "product_unavailable" }), { status: 422 }),
-      ),
-    );
-    const result = await submitCheckOrder(bodyOf());
+  it("maps product_unavailable from the error envelope", async () => {
+    respond(422, { error: { code: "product_unavailable", message: "Not sold." } });
+    const result = await submitCheckOrder(bodyOf(), "key-1");
     expect(result).toEqual({ ok: false, kind: "product_unavailable" });
   });
 
-  it("returns unavailable for a 5xx response", async () => {
-    vi.stubGlobal("crypto", { randomUUID: () => "key" });
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("nope", { status: 503 })));
-    const result = await submitCheckOrder(bodyOf());
-    expect(result).toMatchObject({ ok: false, kind: "unavailable" });
+  it.each([
+    [403, "turnstile_failed"],
+    [403, "origin_not_allowed"],
+    [409, "already_subscribed"],
+    [409, "order_pending"],
+    [409, "idempotency_conflict"],
+    [429, "rate_limited"],
+  ] as const)("maps %s %s", async (status, code) => {
+    respond(status, { error: { code, message: code } });
+    const result = await submitCheckOrder(bodyOf(), "key-1");
+    expect(result).toEqual({ ok: false, kind: code });
+  });
+
+  it("returns unavailable for checkout_unavailable and other 5xx responses", async () => {
+    respond(503, { error: { code: "checkout_unavailable", message: "Storage is down." } });
+    expect(await submitCheckOrder(bodyOf(), "key-1")).toEqual({ ok: false, kind: "unavailable" });
+    respond(500, { error: { code: "internal_error", message: "Save failed." } });
+    expect(await submitCheckOrder(bodyOf(), "key-1")).toEqual({ ok: false, kind: "unavailable" });
   });
 });

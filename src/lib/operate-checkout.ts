@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { isUsStateCode } from "@/lib/us-states";
 
 function readPublic(name: string): string | undefined {
@@ -47,8 +48,41 @@ export type CheckOrderBody = {
   contact: CheckOrderContact;
   companyName: string;
   billingAddress: CheckOrderAddress;
-  source: "website";
+  source?: Record<string, string>;
 };
+
+/** Mirrors Operate `checkoutBodySchema`. A built order must parse with this. */
+export const checkoutBodySchema = z.object({
+  product: z.string().trim().min(1),
+  seats: z.number().int(),
+  turnstileToken: z.string().trim().min(1),
+  contact: z.object({
+    firstName: z.string().trim().min(1).max(80),
+    lastName: z.string().trim().min(1).max(80),
+    email: z.string().trim().email().max(200),
+    phone: z
+      .string()
+      .trim()
+      .min(7)
+      .max(40)
+      .refine((value) => value.replace(/\D/g, "").length >= 10, "Enter a phone number with at least 10 digits."),
+  }),
+  companyName: z.string().trim().min(1).max(160),
+  billingAddress: z.object({
+    line1: z.string().trim().min(1).max(120),
+    line2: z.string().trim().max(120).optional(),
+    city: z.string().trim().min(1).max(80),
+    state: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .refine(isUsStateCode, "Use a two-letter US state."),
+    postalCode: z.string().trim().regex(/^\d{5}(?:-\d{4})?$/, "Use a US ZIP code."),
+    country: z.literal("US"),
+  }),
+  source: z.record(z.string().max(40), z.string().max(200)).optional(),
+  leadRef: z.string().trim().max(120).optional(),
+});
 
 export type CheckOrderInput = {
   product: OrderProduct;
@@ -71,7 +105,13 @@ export type OrderFailureKind =
   | "unavailable"
   | "invalid"
   | "incomplete"
-  | "product_unavailable";
+  | "product_unavailable"
+  | "turnstile_failed"
+  | "origin_not_allowed"
+  | "already_subscribed"
+  | "order_pending"
+  | "idempotency_conflict"
+  | "rate_limited";
 
 export type OrderResult =
   | { ok: true; orderUrl: string }
@@ -144,34 +184,95 @@ export function validateCheckOrder(
       contact: { firstName, lastName, email, phone },
       companyName,
       billingAddress,
-      source: "website",
+      source: { utm_source: "site" },
     },
   };
 }
 
-function detailFrom(body: unknown): { detail?: string; fields?: Record<string, string> } {
-  if (!body || typeof body !== "object") return {};
-  const record = body as Record<string, unknown>;
-  const raw =
-    typeof record.message === "string"
-      ? record.message
-      : typeof record.error === "string"
-        ? record.error
-        : "";
-  const detail = raw.trim().slice(0, 280) || undefined;
-  const source = record.errors ?? record.fields;
-  if (!source || typeof source !== "object") return { detail };
-  const fields: Record<string, string> = {};
-  for (const [key, value] of Object.entries(source)) {
-    const fieldKey = key === "postalCode" ? "zip" : key;
-    if (typeof value === "string" && value.trim()) fields[fieldKey] = value.trim().slice(0, 180);
-    else if (Array.isArray(value) && typeof value[0] === "string") fields[fieldKey] = value[0].trim().slice(0, 180);
+const DEFAULT_ORDER_ORIGIN = "https://simpli-operate.vercel.app";
+
+export function allowedOrderOrigins(): string[] {
+  const extra = readPublic("NEXT_PUBLIC_OPERATE_ORDER_ORIGINS") ?? "";
+  const origins = [DEFAULT_ORDER_ORIGIN];
+  for (const part of extra.split(",")) {
+    const origin = part.trim();
+    if (origin) origins.push(origin);
   }
-  return { detail, fields: Object.keys(fields).length ? fields : undefined };
+  return origins;
 }
 
-export async function submitCheckOrder(body: CheckOrderBody): Promise<OrderResult> {
-  const idempotencyKey = crypto.randomUUID();
+export function orderUrlIsAllowed(orderUrl: string): boolean {
+  try {
+    return allowedOrderOrigins().includes(new URL(orderUrl).origin);
+  } catch {
+    return false;
+  }
+}
+
+/** Buyer, company, seats, and address. Turnstile and source are not part of Operate's idempotency payload. */
+export function orderAttemptPayload(body: CheckOrderBody): string {
+  return JSON.stringify({
+    product: body.product,
+    seats: body.seats,
+    contact: body.contact,
+    companyName: body.companyName,
+    billingAddress: body.billingAddress,
+  });
+}
+
+export function idempotencyAttempt(
+  previous: { key: string; payload: string } | null,
+  body: CheckOrderBody,
+): { key: string; payload: string } {
+  const payload = orderAttemptPayload(body);
+  if (previous && previous.payload === payload) return previous;
+  return { key: crypto.randomUUID(), payload };
+}
+
+const FORM_FIELD_IDS: Record<string, string> = {
+  "contact.firstName": "firstName",
+  "contact.lastName": "lastName",
+  "contact.email": "email",
+  "contact.phone": "phone",
+  companyName: "companyName",
+  "billingAddress.line1": "line1",
+  "billingAddress.line2": "line2",
+  "billingAddress.city": "city",
+  "billingAddress.state": "state",
+  "billingAddress.postalCode": "zip",
+  postalCode: "zip",
+  turnstileToken: "turnstileToken",
+  seats: "seats",
+};
+
+function mapFieldKey(key: string): string {
+  return FORM_FIELD_IDS[key] ?? key;
+}
+
+function fieldsFrom(source: unknown): Record<string, string> | undefined {
+  if (!source || typeof source !== "object") return undefined;
+  const fields: Record<string, string> = {};
+  for (const [key, value] of Object.entries(source)) {
+    const text = typeof value === "string" ? value : Array.isArray(value) && typeof value[0] === "string" ? value[0] : "";
+    const trimmed = text.trim().slice(0, 180);
+    if (trimmed) fields[mapFieldKey(key)] = trimmed;
+  }
+  return Object.keys(fields).length ? fields : undefined;
+}
+
+function envelopeOf(parsed: unknown): { code?: string; message?: string; fields?: Record<string, string> } | null {
+  if (!parsed || typeof parsed !== "object") return null;
+  const error = (parsed as { error?: unknown }).error;
+  if (!error || typeof error !== "object") return null;
+  const record = error as { code?: unknown; message?: unknown; fields?: unknown };
+  return {
+    code: typeof record.code === "string" ? record.code : undefined,
+    message: typeof record.message === "string" ? record.message.trim().slice(0, 280) : undefined,
+    fields: fieldsFrom(record.fields),
+  };
+}
+
+export async function submitCheckOrder(body: CheckOrderBody, idempotencyKey: string): Promise<OrderResult> {
   let response: Response;
   try {
     response = await fetch(OPERATE_CHECKOUT_URL, {
@@ -198,28 +299,34 @@ export async function submitCheckOrder(body: CheckOrderBody): Promise<OrderResul
       parsed && typeof parsed === "object" && typeof (parsed as { orderUrl?: unknown }).orderUrl === "string"
         ? (parsed as { orderUrl: string }).orderUrl
         : "";
-    if (orderUrl.startsWith("https://")) return { ok: true, orderUrl };
+    if (orderUrlIsAllowed(orderUrl)) return { ok: true, orderUrl };
     return { ok: false, kind: "incomplete" };
   }
 
-  if (response.status === 422 && isProductUnavailable(parsed)) {
-    return { ok: false, kind: "product_unavailable" };
+  const envelope = envelopeOf(parsed);
+  const fields = envelope?.fields;
+  switch (envelope?.code) {
+    case "turnstile_failed":
+      return { ok: false, kind: "turnstile_failed" };
+    case "origin_not_allowed":
+      return { ok: false, kind: "origin_not_allowed" };
+    case "already_subscribed":
+      return { ok: false, kind: "already_subscribed" };
+    case "order_pending":
+      return { ok: false, kind: "order_pending" };
+    case "idempotency_conflict":
+      return { ok: false, kind: "idempotency_conflict" };
+    case "rate_limited":
+      return { ok: false, kind: "rate_limited" };
+    case "product_unavailable":
+      return { ok: false, kind: "product_unavailable" };
+    case "validation_failed":
+      return { ok: false, kind: "invalid", fields };
+    case "checkout_unavailable":
+    case "internal_error":
+      return { ok: false, kind: "unavailable" };
+    default:
+      if (response.status >= 500) return { ok: false, kind: "unavailable" };
+      return { ok: false, kind: "invalid", fields };
   }
-
-  const extra = detailFrom(parsed);
-  if (response.status >= 500) return { ok: false, kind: "unavailable", ...extra };
-  return { ok: false, kind: "invalid", ...extra };
-}
-
-function isProductUnavailable(parsed: unknown): boolean {
-  if (!parsed || typeof parsed !== "object") return false;
-  const record = parsed as Record<string, unknown>;
-  const tokens = [record.error, record.code, record.type, record.reason, record.message];
-  if (tokens.includes("product_unavailable")) return true;
-  const nested = record.error;
-  if (nested && typeof nested === "object") {
-    const error = nested as Record<string, unknown>;
-    return error.code === "product_unavailable" || error.type === "product_unavailable";
-  }
-  return false;
 }

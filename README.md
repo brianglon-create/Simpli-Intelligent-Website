@@ -42,6 +42,8 @@ The public contact address is `hello@simpliintelligent.com` (`SITE.contactEmail`
 
 Simpli Check buy buttons open `/check/order`. Standalone Simpli Archive buy buttons open `/archive/order`. Both post the order to Operate. The Simpli Archive add-on for existing Simpli Check customers is a contact link, not a checkout. Sign in defaults to `https://app.simpliintelligent.com/sign-in`. Those settings live in `src/lib/checkout.ts`, `src/lib/operate-checkout.ts`, and `.env.example`.
 
+Orders post to `https://simpli-operate.vercel.app/api/public/checkout` unless `NEXT_PUBLIC_OPERATE_CHECKOUT_URL` is set. A returned order link is accepted only from that host, or from an origin listed in `NEXT_PUBLIC_OPERATE_ORDER_ORIGINS`. The browser request has no timeout. Operate may answer 429 with `Retry-After`; the form tells the visitor to wait a minute and does not read that header. Nested error keys such as `contact.email` and `billingAddress.postalCode` are shown on the matching fields. Do not set a Cloudflare Turnstile test key in production.
+
 Copy `.env.example` to `.env.local`. Without Supabase credentials, `npm run dev` keeps signups in memory and they disappear when the server restarts. Production without those credentials does not pretend a signup was saved. The form tells the visitor to email the public contact address instead.
 
 ## Supabase setup
