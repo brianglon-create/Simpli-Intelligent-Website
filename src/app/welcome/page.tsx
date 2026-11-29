@@ -1,4 +1,4 @@
-import { CheckoutLink, CheckoutPlaceholderNote } from "@/components/CheckoutLink";
+import { CheckoutLink } from "@/components/CheckoutLink";
 import { SiteFrame } from "@/components/SiteFrame";
 import { primaryButtonClass } from "@/components/classes";
 import { CHECKOUT, isConfiguredUrl } from "@/lib/checkout";
@@ -48,9 +48,6 @@ export default function WelcomePage() {
           >
             Sign in
           </CheckoutLink>
-        </div>
-        <div className="mt-6">
-          <CheckoutPlaceholderNote id="welcome-checkout-note" />
         </div>
         <p className="mt-8 text-sm text-muted">
           <a href={CHECKOUT.termsUrl} className="font-medium text-navy underline-offset-2 hover:underline">

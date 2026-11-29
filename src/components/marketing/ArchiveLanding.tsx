@@ -1,11 +1,12 @@
-import { CheckoutLink, CheckoutPlaceholderNote } from "@/components/CheckoutLink";
+import { ArchiveAddonContact } from "@/components/ArchiveAddonContact";
+import { CheckoutLink } from "@/components/CheckoutLink";
 import { Countdown } from "@/components/Countdown";
 import { EmailUpdatesForm } from "@/components/forms/EmailUpdatesForm";
 import { FaqList } from "@/components/FaqList";
 import { Lockup } from "@/components/brand/Lockup";
 import { Section } from "@/components/Section";
 import { primaryButtonClass, secondaryButtonClass } from "@/components/classes";
-import { CHECKOUT } from "@/lib/checkout";
+import { ARCHIVE_ORDER_PATH, CHECKOUT } from "@/lib/checkout";
 import {
   ARCHIVE_ADDON_PRICE,
   ARCHIVE_BULLETS,
@@ -39,7 +40,7 @@ export function ArchiveLanding() {
           </p>
           <Countdown />
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <CheckoutLink href={CHECKOUT.archiveStandaloneUrl} className={buyClass}>
+            <CheckoutLink href={ARCHIVE_ORDER_PATH} className={buyClass}>
               Get Simpli Archive
             </CheckoutLink>
             <a href="/horizon#export-checklist" className={secondaryClass}>
@@ -47,9 +48,6 @@ export function ArchiveLanding() {
             </a>
           </div>
           <p className="mt-4 text-base font-medium text-navy">{ARCHIVE_STANDALONE_PRICE}</p>
-          <div className="mt-3">
-            <CheckoutPlaceholderNote />
-          </div>
         </div>
       </section>
 
@@ -90,7 +88,7 @@ export function ArchiveLanding() {
             <p className="mt-2 text-base text-navy">
               for the first month, covering setup and the initial file transfer, then {usd(ARCHIVE_MONTHLY_USD)} per month
             </p>
-            <CheckoutLink href={CHECKOUT.archiveStandaloneUrl} className={`${buyClass} mt-8`}>
+            <CheckoutLink href={ARCHIVE_ORDER_PATH} className={`${buyClass} mt-8`}>
               Get Simpli Archive
             </CheckoutLink>
           </li>
@@ -103,9 +101,7 @@ export function ArchiveLanding() {
             </p>
             <p className="mt-2 text-base text-navy">per month. No setup fee.</p>
             <p className="mt-3 text-base leading-relaxed text-muted">{ARCHIVE_ADDON_PRICE}</p>
-            <CheckoutLink href={CHECKOUT.archiveAddonUrl} className={`${buyClass} mt-8`}>
-              Add Simpli Archive
-            </CheckoutLink>
+            <ArchiveAddonContact className={`${buyClass} mt-8`} />
           </li>
         </ul>
         <p className="mt-6 text-sm text-muted">
@@ -113,9 +109,6 @@ export function ArchiveLanding() {
             See Terms & Conditions.
           </a>
         </p>
-        <div className="mt-4">
-          <CheckoutPlaceholderNote id="checkout-note-archive" />
-        </div>
       </Section>
 
       <Section id="faq" title="Questions inspectors ask" accent="archive">
