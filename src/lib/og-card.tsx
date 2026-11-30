@@ -1,7 +1,14 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { ImageResponse } from "next/og";
-import { BRAND, MARK_LOWER, MARK_STROKE, MARK_UPPER, MARK_VIEWBOX } from "@/lib/brand";
+import { BRAND } from "@/lib/brand";
 
 export const ogSize = { width: 1200, height: 630 };
+
+const lockup = readFileSync(
+  path.join(process.cwd(), "public/brand/simpli-intelligent-lockup-dark.png"),
+);
+const lockupSrc = `data:image/png;base64,${lockup.toString("base64")}`;
 
 export function ogImage(title: string, subtitle: string) {
   return new ImageResponse(
@@ -19,40 +26,15 @@ export function ogImage(title: string, subtitle: string) {
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", marginBottom: 36 }}>
-          <svg viewBox={MARK_VIEWBOX} width="92" height="88" style={{ display: "flex" }}>
-            <path
-              d={MARK_UPPER}
-              fill="none"
-              stroke={BRAND.white}
-              strokeWidth={MARK_STROKE}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d={MARK_LOWER}
-              fill="none"
-              stroke={BRAND.blue}
-              strokeWidth={MARK_STROKE}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <div style={{ display: "flex", flexDirection: "column", marginLeft: 22 }}>
-            <div style={{ fontSize: 42, fontWeight: 800, letterSpacing: "0.04em" }}>SIMPLI</div>
-            <div
-              style={{
-                marginTop: 8,
-                fontSize: 16,
-                fontWeight: 700,
-                letterSpacing: "0.28em",
-                color: BRAND.blueLight,
-              }}
-            >
-              INTELLIGENT
-            </div>
-          </div>
-        </div>
+        {/* Satori renders this card. next/image is not available here. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={lockupSrc}
+          alt="Simpli Intelligent"
+          width={420}
+          height={150}
+          style={{ marginBottom: 36 }}
+        />
         <div style={{ fontSize: 52, fontWeight: 700, lineHeight: 1.15, maxWidth: 980 }}>{title}</div>
         <div
           style={{

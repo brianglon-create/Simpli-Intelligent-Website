@@ -1,27 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  --navy: #0d1b2a;
+  --navy: #031a36;
   --navy-mid: #1a3358;
-  --blue: #2563eb;
+  --blue: #087be8;
   --blue-soft: #dbeaff;
   --blue-mist: #f8fafc;
   --neutral: #f1f5f9;
   --gray: #6b7280;
-  --text: #0d1b2a;
+  --text: #031a36;
   /* Cool gray #6B7280 is 4.41:1 on Soft Gray. This ink clears 4.5:1. */
   --muted: #69707d;
   --border: #e5e7eb;
   --danger: #8f2d2d;
   --white: #ffffff;
-  --check: #22e06b;
+  --check: #54a345;
   --check-ink: #13853f;
-  --operate: #6366f1;
-  --operate-ink: #4f46e5;
-  --archive: #fb923c;
+  --operate: #159daf;
+  --operate-ink: #107a88;
+  --archive: #d99a32;
   --archive-ink: #bd5704;
-  --reach: #06b6d4;
-  --reach-ink: #047f94;
+  --reach: #8250b5;
+  --reach-ink: #8250b5;
   --background: var(--blue-mist);
   --foreground: var(--text);
 }
@@ -92,7 +92,7 @@ body {
   background-image:
     radial-gradient(
       ellipse 80% 50% at 50% -10%,
-      rgba(37, 99, 235, 0.1),
+      rgba(8, 123, 232, 0.1),
       transparent 55%
     ),
     linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
