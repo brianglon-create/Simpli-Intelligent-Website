@@ -1,4 +1,4 @@
-import { Mark } from "@/components/brand/Mark";
+import { Lockup } from "@/components/brand/Lockup";
 import { CHECKOUT, isConfiguredUrl, showDraftCheckoutNote } from "@/lib/checkout";
 import { FOOTER_LINKS, SITE } from "@/lib/site";
 
@@ -6,9 +6,8 @@ export function Footer() {
   return (
     <footer className="border-t border-border/70 bg-white">
       <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
-        <p className="flex items-center gap-2.5 font-display text-sm font-semibold tracking-[0.12em] text-navy">
-          <Mark product="intelligent" surface="light" className="h-7 w-7" />
-          {SITE.wordmark}
+        <p>
+          <Lockup product="intelligent" surface="light" size="sm" />
         </p>
         <nav aria-label="Footer" className="mt-6">
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
