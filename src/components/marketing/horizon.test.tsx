@@ -24,7 +24,12 @@ describe("Horizon landing", () => {
     expect(screen.queryByText(/included for simpli check early/i)).not.toBeInTheDocument();
     expect(screen.getAllByText(/historical inspection reports/i).length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { name: /export checklist/i })).toBeInTheDocument();
-    expect(screen.getByText(/not a tour of horizon's screens/i)).toBeInTheDocument();
+    expect(screen.getByText(/follow this sequence before december 15, 2026/i)).toBeInTheDocument();
+    expect(screen.queryByText(/not a tour of horizon's screens/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/this page does not list accepted file types/i)).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /already a simpli check customer/i }),
+    ).toHaveAttribute("href", "mailto:hello@simpliintelligent.com");
     expect(screen.getAllByText(/10 years of hands-on industry experience/i).length).toBeGreaterThan(0);
     expect(screen.queryByText(/north star/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/\bBrian\b/)).not.toBeInTheDocument();

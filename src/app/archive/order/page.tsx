@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
   title: "Order Simpli Archive | Simpli Intelligent",
-  description: "Start a Simpli Archive order. $29 the first month, then $9.99 per month.",
+  description: "Start a Simpli Archive order. $29 for the first month, then $9.99 per month.",
   path: "/archive/order",
   index: false,
 });
@@ -20,7 +20,7 @@ export default function ArchiveOrderPage() {
           Order Simpli Archive
         </h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
-          $29 first month, then $9.99/month. The next step is the Simpli Archive agreement.
+          $29 for the first month, then $9.99 per month. The next step is the Simpli Archive agreement.
         </p>
         <div className="mt-10">
           <OrderForm product="simpli_archive" />

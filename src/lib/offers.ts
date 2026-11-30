@@ -79,8 +79,8 @@ export const ARCHIVE_STEPS = [
     body: "Buy it on its own, or add it to Simpli Check.",
   },
   {
-    title: "Bring the export when that step is ready",
-    body: "This page does not describe how files are added. It does not describe storage.",
+    title: "Get transfer instructions",
+    body: "We'll send you transfer instructions after you order.",
   },
   {
     title: "Find it when someone asks",
@@ -250,7 +250,7 @@ export const ARCHIVE_FAQS = [
   },
   {
     question: "What files can Simpli Archive take?",
-    answer: "This page does not list accepted file types.",
+    answer: "We'll send you transfer instructions after you order.",
   },
   {
     question: "Do you serve Canadian inspectors?",
@@ -276,7 +276,7 @@ export const HORIZON_FAQS = [
   },
   {
     question: "What file types can Simpli Archive take?",
-    answer: "This page does not list accepted file types.",
+    answer: "We'll send you transfer instructions after you order.",
   },
   {
     question: "Do you serve Canadian inspectors?",

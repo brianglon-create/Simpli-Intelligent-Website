@@ -59,7 +59,7 @@ describe("Operate error copy", () => {
 describe("Simpli Archive order form", () => {
   it("shows the standalone price, hides the seat picker, and does not claim the order is done", () => {
     render(<OrderForm product="simpli_archive" />);
-    expect(screen.getByText("$29 first month, then $9.99/month")).toBeInTheDocument();
+    expect(screen.getByText("$29 for the first month, then $9.99 per month")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "5+" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /simpli archive agreement/i })).toHaveAttribute("href", "/legal");
     expect(screen.queryByText(/subscribed/i)).not.toBeInTheDocument();
@@ -68,7 +68,7 @@ describe("Simpli Archive order form", () => {
 });
 
 describe("buy buttons", () => {
-  it("opens the Simpli Check order form and sends the add-on to contact", () => {
+  it("opens the Simpli Check order form and emails about the add-on", () => {
     render(<CheckLanding />);
     const checkLinks = screen.getAllByRole("link", { name: /get simpli check/i });
     expect(checkLinks.length).toBeGreaterThan(0);
@@ -77,7 +77,7 @@ describe("buy buttons", () => {
     }
     expect(
       screen.getByRole("link", { name: /already a simpli check customer\? contact us to add simpli archive/i }),
-    ).toHaveAttribute("href", "/#contact");
+    ).toHaveAttribute("href", "mailto:hello@simpliintelligent.com");
     expect(screen.queryByText(/not connected on this draft/i)).not.toBeInTheDocument();
   });
 
@@ -90,7 +90,7 @@ describe("buy buttons", () => {
     }
     expect(
       screen.getByRole("link", { name: /already a simpli check customer\? contact us to add simpli archive/i }),
-    ).toHaveAttribute("href", "/#contact");
+    ).toHaveAttribute("href", "mailto:hello@simpliintelligent.com");
     expect(screen.queryByText(/checkout is not connected/i)).not.toBeInTheDocument();
   });
 });

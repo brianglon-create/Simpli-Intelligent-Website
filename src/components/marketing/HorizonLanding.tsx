@@ -236,8 +236,7 @@ export function HorizonLanding() {
 
       <Section id="export-checklist" title="Export checklist" eyebrow="Before December 15">
         <p className={lede}>
-          Follow this sequence before {SHUTDOWN_LABEL}. It is not a tour of
-          Horizon&apos;s screens.
+          Follow this sequence before {SHUTDOWN_LABEL}.
         </p>
         <ol className="mt-8 grid gap-4">
           {EXPORT_STEPS.map((step, index) => (
@@ -269,9 +268,8 @@ export function HorizonLanding() {
             Mach One.
           </p>
         </div>
-        <p className="mt-8 text-base leading-relaxed text-navy">
-          <span className="block font-medium">— The founder</span>
-          <span className="mt-1 block text-muted">{SITE.name}</span>
+        <p className="mt-8 text-base font-medium leading-relaxed text-navy">
+          — The founder of Simpli Intelligent
         </p>
       </Section>
 

@@ -35,6 +35,13 @@ const banned = [
   /response time/i,
   /testimonial/i,
   /stripe connect/i,
+  /this page does not list accepted file types/i,
+  /this page does not describe how files are added/i,
+  /it does not describe storage/i,
+  /bring the export when that step is ready/i,
+  /more than 50% less than spectora/i,
+  /based on spectora's published monthly pricing/i,
+  /not a tour of horizon's screens/i,
 ];
 
 describe("public copy", () => {

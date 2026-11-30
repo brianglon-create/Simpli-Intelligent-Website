@@ -28,6 +28,11 @@ export function About() {
               It became expensive, complicated, and built for companies with
               departments instead of owners wearing every hat.
             </p>
+            <p>
+              I wanted to find a software company that understood my needs and
+              built software for businesses like mine. That company didn&apos;t
+              exist, so I built it myself.
+            </p>
             <p>That&apos;s why I started Simpli Intelligent.</p>
             <p>Our mission is simple:</p>
             <p className="font-display text-xl font-medium leading-snug text-navy sm:text-2xl">
@@ -50,9 +55,8 @@ export function About() {
             <p>Thank you for being part of the journey.</p>
           </div>
 
-          <p className="mt-10 text-base leading-relaxed text-navy">
-            <span className="block font-medium">— The founder</span>
-            <span className="mt-1 block text-muted">Simpli Intelligent</span>
+          <p className="mt-10 text-base font-medium leading-relaxed text-navy">
+            — The founder of Simpli Intelligent
           </p>
         </div>
       </div>

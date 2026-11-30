@@ -44,7 +44,12 @@ describe("Simpli Intelligent homepage", () => {
     expect(
       screen.getByText(/your software shouldn't make it harder\./i),
     ).toBeInTheDocument();
-    expect(screen.getByText(/— the founder/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /i wanted to find a software company that understood my needs and built software for businesses like mine\. that company didn't exist, so i built it myself\./i,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/— the founder of simpli intelligent/i)).toBeInTheDocument();
     expect(screen.queryByText(/\bBrian\b/)).not.toBeInTheDocument();
     expect(screen.queryByText(/north star/i)).not.toBeInTheDocument();
   });
