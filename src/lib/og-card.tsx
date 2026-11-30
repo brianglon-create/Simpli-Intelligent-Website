@@ -31,8 +31,8 @@ export function ogImage(title: string, subtitle: string) {
         <img
           src={lockupSrc}
           alt="Simpli Intelligent"
-          width={480}
-          height={110}
+          width={420}
+          height={150}
           style={{ marginBottom: 36 }}
         />
         <div style={{ fontSize: 52, fontWeight: 700, lineHeight: 1.15, maxWidth: 980 }}>{title}</div>

@@ -35,8 +35,8 @@ export function Lockup({
     <img
       src={src(product, surface)}
       alt={ALT[product]}
-      width={2431}
-      height={557}
+      width={1900}
+      height={680}
       className={`inline-block w-auto max-w-none ${sizeClass[size]}`}
     />
   );
