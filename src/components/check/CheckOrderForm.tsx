@@ -222,7 +222,7 @@ export function OrderForm({ product }: { product: OrderProduct }) {
         <>
           <p className="text-base text-navy">
             {product === "simpli_archive" ? (
-              <span className="font-semibold">$29 first month, then $9.99/month</span>
+              <span className="font-semibold">$29 for the first month, then $9.99 per month</span>
             ) : (
               <>
                 <span className="font-semibold">Early Adopter.</span>{" "}

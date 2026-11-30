@@ -3,7 +3,6 @@ import {
   ADVANTAGE_FAST_START_MORE,
   ADVANTAGE_INSPECTOR,
   ADVANTAGE_PRICE,
-  ADVANTAGE_PRICE_NOTE,
   ADVANTAGE_TIME,
 } from "@/lib/offer-copy";
 
@@ -11,7 +10,6 @@ const items = [
   {
     label: "Price",
     body: ADVANTAGE_PRICE,
-    note: "1",
   },
   {
     label: "Fast start",
@@ -37,19 +35,13 @@ export function Advantages() {
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-check-ink">
               {item.label}
             </p>
-            <p className="mt-1 text-sm font-medium leading-snug text-navy">
-              {item.body}
-              {"note" in item ? <sup className="ml-0.5 text-[0.7em]">{item.note}</sup> : null}
-            </p>
+            <p className="mt-1 text-sm font-medium leading-snug text-navy">{item.body}</p>
             {"more" in item ? (
               <p className="mt-1 text-sm leading-snug text-muted">{item.more}</p>
             ) : null}
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs leading-snug text-muted">
-        <sup>1</sup> {ADVANTAGE_PRICE_NOTE}
-      </p>
     </div>
   );
 }

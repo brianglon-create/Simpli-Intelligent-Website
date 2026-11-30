@@ -26,11 +26,7 @@ export const DIFFERENTIATOR_HEADING = "Built with inspectors, not just for them.
 export const DIFFERENTIATOR_BODY =
   "Early Adopters get a seat at the table in shaping what Simpli Check becomes. Simpli is founder-led, so feedback from working inspectors can turn into the next improvement.";
 
-export const ADVANTAGE_PRICE =
-  "$49/user/month Early Adopter pricing, more than 50% less than Spectora.";
-
-export const ADVANTAGE_PRICE_NOTE =
-  "Based on Spectora's published monthly pricing, November 2026.";
+export const ADVANTAGE_PRICE = "$49/user/month Early Adopter pricing.";
 
 export const ADVANTAGE_FAST_START =
   "Migrate your reports today and start inspecting tomorrow.";
