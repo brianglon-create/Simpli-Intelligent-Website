@@ -126,10 +126,12 @@ describe("product pages", () => {
 });
 
 describe("privacy page", () => {
-  it("publishes the v1.1 privacy policy", () => {
+  it("publishes the v1.2 privacy policy", () => {
     render(<PrivacyLegalPage />);
     expect(screen.getByRole("heading", { level: 1, name: /privacy policy/i })).toBeInTheDocument();
-    expect(screen.getByText(/version 1\.1 · effective november 22, 2026/i)).toBeInTheDocument();
+    expect(screen.getByText(/version 1\.2 · effective december 4, 2026/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/your privacy choices/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/global privacy control/i).length).toBeGreaterThan(0);
     expect(screen.queryByText(/counsel/i)).not.toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: "Provider" })).toBeInTheDocument();
     expect(screen.queryByText(/simpli simpli/i)).not.toBeInTheDocument();

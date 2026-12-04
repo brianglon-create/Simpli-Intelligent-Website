@@ -48,6 +48,20 @@ describe("Supabase leads migration", () => {
     expect(sql).toContain("enable row level security");
   });
 
+  it("adds optional click-id columns and replaces submit_lead", () => {
+    const added = readFileSync(
+      path.join(process.cwd(), "supabase/migrations/20261204120000_lead_click_ids.sql"),
+      "utf8",
+    );
+    expect(added).toContain("add column if not exists fbclid text");
+    expect(added).toContain("add column if not exists gclid text");
+    expect(added).toContain("p_fbclid text default null");
+    expect(added).toContain("p_gclid text default null");
+    expect(added).toContain("drop function if exists public.submit_lead");
+    expect(added).toContain("'fbclid', v_row.fbclid");
+    expect(added).toContain("'gclid', v_row.gclid");
+  });
+
   it("stores narrative library size apart from the report count", () => {
     const added = readFileSync(
       path.join(process.cwd(), "supabase/migrations/20261119140000_narrative_library_size.sql"),

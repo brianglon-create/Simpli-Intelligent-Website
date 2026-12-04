@@ -16,7 +16,15 @@ describe("legal documents", () => {
         .filter((line) => line.length > 0)
         .join("\n");
       expect(legalText(parseLegal(raw)), file).toBe(source);
-      expect(source).toContain("Version 1.1 · Effective November 22, 2026");
+      if (file === "privacy.txt") {
+        expect(source).toContain("Version 1.2 · Effective December 4, 2026");
+        expect(source).toContain("Meta Pixel");
+        expect(source).toContain("Google Analytics");
+        expect(source).toContain("Your Privacy Choices");
+        expect(source).toContain("Global Privacy Control");
+      } else {
+        expect(source).toContain("Version 1.1 · Effective November 22, 2026");
+      }
       expect(source.toLowerCase()).not.toContain("counsel");
       expect(source.toLowerCase()).not.toContain("final draft");
     }

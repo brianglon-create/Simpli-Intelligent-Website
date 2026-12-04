@@ -5,6 +5,7 @@ import { PersonalFollowUp } from "@/components/PersonalFollowUp";
 import { inputClass, primaryButtonClass } from "@/components/classes";
 import { campaignFields, postLead } from "@/components/forms/post-lead";
 import type { Interest } from "@/lib/leads/types";
+import { trackLead } from "@/lib/tracking/track";
 import { REGION_GROUPS } from "@/lib/regions";
 import { SITE } from "@/lib/site";
 
@@ -54,6 +55,7 @@ export function MigrationHelpForm({
     });
     setPending(false);
     if (result.ok) {
+      if (!result.body.duplicate) trackLead(page);
       setDone(true);
       return;
     }

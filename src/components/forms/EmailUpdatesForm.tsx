@@ -5,6 +5,7 @@ import { inputClass, primaryButtonClass } from "@/components/classes";
 import { campaignFields, postLead } from "@/components/forms/post-lead";
 import type { Interest } from "@/lib/leads/types";
 import { SITE } from "@/lib/site";
+import { trackLead } from "@/lib/tracking/track";
 
 const PRODUCT_LABEL: Record<Interest, string> = {
   archive: "Simpli Archive",
@@ -48,6 +49,7 @@ export function EmailUpdatesForm({
     });
     setPending(false);
     if (result.ok) {
+      if (!result.body.duplicate) trackLead(page);
       setDone(true);
       return;
     }

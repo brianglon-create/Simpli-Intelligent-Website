@@ -51,7 +51,7 @@ Copy `.env.example` to `.env.local`. Without Supabase credentials, `npm run dev`
 Use the same Supabase project planned for Simpli Operate. The `leads` table is the shared inbox.
 
 1. Create or open the Supabase project.
-2. In the SQL editor, run `supabase/migrations/20261022160000_create_leads.sql`, then `supabase/migrations/20261119140000_narrative_library_size.sql`. The first script creates `leads` and `founding_alerts`, turns on row level security with no public policies, and grants `submit_lead` to `service_role` only. The second adds nullable `narrative_library_size` and replaces `submit_lead` so that column stays separate from `report_count`.
+2. In the SQL editor, run `supabase/migrations/20261022160000_create_leads.sql`, then `supabase/migrations/20261119140000_narrative_library_size.sql`, then `supabase/migrations/20261204120000_lead_click_ids.sql`. The first script creates `leads` and `founding_alerts`, turns on row level security with no public policies, and grants `submit_lead` to `service_role` only. The second adds nullable `narrative_library_size` and replaces `submit_lead` so that column stays separate from `report_count`. The third adds nullable `fbclid` and `gclid`. Until that third script is applied, signups still save and click ids are omitted.
 3. In Project Settings → API, copy the Project URL to `SUPABASE_URL`. Use `https://<project-ref>.supabase.co` with no `/rest/v1` path. A bare 20-character project ref, a missing `https://`, or a trailing `/rest/v1/` is rewritten to that origin. Do not paste the database connection string.
 4. Copy the `service_role` key to `SUPABASE_SERVICE_ROLE_KEY`. This key bypasses row level security. Put it only in server environment variables. Do not use the anon key for writes, and do not prefix the service key with `NEXT_PUBLIC_`.
 5. Redeploy. The first signup should appear in `public.leads` with `lead_status` = `New`.
@@ -65,7 +65,9 @@ The public site shows one Simpli Check price: $49 per user per month, Early Adop
 3. Set `LEAD_NOTIFY_EMAIL` to the inbox that should receive signup and threshold mail.
 4. Set `POSTAL_ADDRESS` to the street address that should appear on the privacy page and on confirmation email. CASL and CAN-SPAM expect that address before commercial email goes out.
 
-Campaign links should point at `/horizon` and keep their query string, for example `/horizon?utm_source=linkedin&utm_medium=post&utm_campaign=dec15&source=cahpi`. Those values are stored on the lead.
+Campaign links should point at `/horizon` and keep their query string, for example `/horizon?utm_source=linkedin&utm_medium=post&utm_campaign=dec15&source=cahpi`. Those values are stored on the lead for 30 days in a first-party cookie, including after the visitor moves to another page. `fbclid` and `gclid` are stored only when advertising cookies are allowed.
+
+Marketing tags, when their ids are set, load only after that choice is read. See `.env.example` for `NEXT_PUBLIC_META_PIXEL_ID`, `NEXT_PUBLIC_GA4_MEASUREMENT_ID`, and `NEXT_PUBLIC_CONSENT_DEFAULT`. The privacy policy draft for this change is `docs/privacy-policy-draft-v1.2.md`.
 
 ## Deployment (manual)
 

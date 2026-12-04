@@ -36,6 +36,8 @@ const campaignFields = {
   utmCampaign: optionalText(200),
   utmContent: optionalText(200),
   utmTerm: optionalText(200),
+  fbclid: optionalText(200),
+  gclid: optionalText(200),
   page: optionalText(80),
 };
 
@@ -72,6 +74,8 @@ const updatesSchema = z
       utmCampaign: value.utmCampaign,
       utmContent: value.utmContent,
       utmTerm: value.utmTerm,
+      fbclid: value.fbclid,
+      gclid: value.gclid,
       page: value.page,
     }),
   );
@@ -117,6 +121,8 @@ const migrationSchema = z
       utmCampaign: value.utmCampaign,
       utmContent: value.utmContent,
       utmTerm: value.utmTerm,
+      fbclid: value.fbclid,
+      gclid: value.gclid,
       page: value.page,
     }),
   );
@@ -161,6 +167,8 @@ const leadRequestSchema = z
     utmCampaign: optionalText(200),
     utmContent: optionalText(200),
     utmTerm: optionalText(200),
+    fbclid: optionalText(200),
+    gclid: optionalText(200),
     page: optionalText(80),
   })
   .transform((value): LeadInput => {
@@ -189,6 +197,8 @@ const leadRequestSchema = z
       utmCampaign: value.utmCampaign,
       utmContent: value.utmContent,
       utmTerm: value.utmTerm,
+      fbclid: value.fbclid,
+      gclid: value.gclid,
       page: value.page,
     };
   });

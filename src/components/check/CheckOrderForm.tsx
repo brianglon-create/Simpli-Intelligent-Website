@@ -16,6 +16,7 @@ import {
   type OrderFailureKind,
   type OrderProduct,
 } from "@/lib/operate-checkout";
+import { currentAttribution, operateCheckoutSource } from "@/lib/tracking/attribution";
 
 type SeatChoice = 1 | 2 | 3 | 4 | "more";
 
@@ -122,21 +123,24 @@ export function OrderForm({ product }: { product: OrderProduct }) {
     if (lock.current || seatCount === "more") return;
     setFormError(null);
     setFailureKind(null);
-    const result = validateCheckOrder({
-      product,
-      seats: seatCount,
-      turnstileToken,
-      firstName,
-      lastName,
-      email,
-      phone,
-      companyName,
-      line1,
-      line2,
-      city,
-      state,
-      zip,
-    });
+    const result = validateCheckOrder(
+      {
+        product,
+        seats: seatCount,
+        turnstileToken,
+        firstName,
+        lastName,
+        email,
+        phone,
+        companyName,
+        line1,
+        line2,
+        city,
+        state,
+        zip,
+      },
+      operateCheckoutSource(currentAttribution()),
+    );
     if (!result.ok) {
       setFields(result.fields);
       setFormError("Check the highlighted fields and try again.");

@@ -1,4 +1,5 @@
 import { Lockup } from "@/components/brand/Lockup";
+import { PrivacyChoicesLink } from "@/components/consent/ConsentControls";
 import { CHECKOUT, isConfiguredUrl, showDraftCheckoutNote } from "@/lib/checkout";
 import { FOOTER_LINKS, SITE } from "@/lib/site";
 
@@ -29,6 +30,7 @@ export function Footer() {
                 Terms & Conditions
               </a>
             </li>
+            <PrivacyChoicesLink />
             <li>
               <a
                 href={`mailto:${SITE.contactEmail}`}
