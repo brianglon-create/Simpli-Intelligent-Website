@@ -60,6 +60,36 @@ describe("validateCheckOrder", () => {
     expect(JSON.stringify(result.body)).not.toMatch(/price|amount|total/i);
   });
 
+  it("passes campaign fields through source and falls back to site", () => {
+    const attributed = validateCheckOrder(valid, {
+      utm_source: "facebook",
+      utm_medium: "cpc",
+      utm_campaign: "dec",
+      utm_term: "inspect",
+      utm_content: "ad",
+      fbclid: "click-1",
+      gclid: "click-2",
+      email: "ada@example.com",
+    });
+    expect(attributed.ok).toBe(true);
+    if (!attributed.ok) return;
+    expect(attributed.body.source).toEqual({
+      utm_source: "facebook",
+      utm_medium: "cpc",
+      utm_campaign: "dec",
+      utm_term: "inspect",
+      utm_content: "ad",
+      fbclid: "click-1",
+      gclid: "click-2",
+    });
+    expect(checkoutBodySchema.safeParse(attributed.body).success).toBe(true);
+
+    const fallback = validateCheckOrder(valid, { utm_medium: "email" });
+    expect(fallback.ok).toBe(true);
+    if (!fallback.ok) return;
+    expect(fallback.body.source).toEqual({ utm_source: "site", utm_medium: "email" });
+  });
+
   it("keeps an optional address line when it is filled in", () => {
     const result = validateCheckOrder({ ...valid, line2: "Suite 4" });
     expect(result.ok).toBe(true);

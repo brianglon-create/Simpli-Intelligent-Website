@@ -37,6 +37,10 @@ export type LeadInput = {
   utmCampaign: string | null;
   utmContent: string | null;
   utmTerm: string | null;
+  /** Meta click id. Stored only when the visitor allows advertising cookies. */
+  fbclid?: string | null;
+  /** Google click id. Stored only when the visitor allows advertising cookies. */
+  gclid?: string | null;
   page: string | null;
 };
 

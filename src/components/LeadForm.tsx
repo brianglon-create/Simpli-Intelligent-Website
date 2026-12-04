@@ -2,10 +2,12 @@
 
 import { useState, type FormEvent } from "react";
 import { inputClass, primaryButtonClass } from "@/components/classes";
+import { campaignFields } from "@/components/forms/post-lead";
 import { ThankYou } from "@/components/ThankYou";
 import type { Interest, SuccessBody } from "@/lib/leads/types";
 import { REGION_GROUPS } from "@/lib/regions";
 import { SITE } from "@/lib/site";
+import { trackLead } from "@/lib/tracking/track";
 
 const INTEREST_OPTIONS: { value: Interest; label: string; hint: string }[] = [
   {
@@ -44,32 +46,6 @@ const SUBMIT_LABEL: Record<Interest, string> = {
 };
 
 type FieldErrors = Record<string, string>;
-
-function campaignFields() {
-  if (typeof window === "undefined") {
-    return {
-      source: null,
-      utmSource: null,
-      utmMedium: null,
-      utmCampaign: null,
-      utmContent: null,
-      utmTerm: null,
-    };
-  }
-  const params = new URLSearchParams(window.location.search);
-  const pick = (key: string) => {
-    const value = params.get(key)?.trim() ?? "";
-    return value ? value.slice(0, 200) : null;
-  };
-  return {
-    source: pick("source"),
-    utmSource: pick("utm_source"),
-    utmMedium: pick("utm_medium"),
-    utmCampaign: pick("utm_campaign"),
-    utmContent: pick("utm_content"),
-    utmTerm: pick("utm_term"),
-  };
-}
 
 export function LeadForm({
   page,
@@ -140,6 +116,7 @@ export function LeadForm({
         | { ok: false; error?: string; message?: string; fields?: FieldErrors };
 
       if (response.ok && body.ok) {
+        if (!body.duplicate) trackLead(page);
         setResult(body);
         return;
       }

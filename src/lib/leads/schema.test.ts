@@ -27,7 +27,21 @@ describe("lead schema", () => {
     expect(parsed.lead.currentSoftware).toBe("Horizon");
     expect(parsed.lead.source).toBe("internachi");
     expect(parsed.lead.utmCampaign).toBe("dec15");
+    expect(parsed.lead.fbclid).toBeNull();
+    expect(parsed.lead.gclid).toBeNull();
     expect(parsed.lead.productInterest).toBe("both");
+  });
+
+  it("keeps ad click ids when they are sent", () => {
+    const parsed = parseLead({
+      ...valid,
+      fbclid: "  fb-click  ",
+      gclid: "g-click",
+    });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok || parsed.honeypot) return;
+    expect(parsed.lead.fbclid).toBe("fb-click");
+    expect(parsed.lead.gclid).toBe("g-click");
   });
 
   it("falls back to the campaign when source is blank", () => {

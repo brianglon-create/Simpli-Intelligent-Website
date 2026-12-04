@@ -94,6 +94,8 @@ export function signupNotification(args: {
     line("UTM campaign", lead.utmCampaign),
     line("UTM content", lead.utmContent),
     line("UTM term", lead.utmTerm),
+    line("Meta click id", lead.fbclid),
+    line("Google click id", lead.gclid),
     line("Page", lead.page),
     line("Signed up", formatIndianapolis(lead.createdAt)),
     "",

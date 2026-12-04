@@ -101,6 +101,8 @@ function mapRpcLead(data: unknown, foundingCount: number): SaveResult {
     utmCampaign: text(row.utm_campaign),
     utmContent: text(row.utm_content),
     utmTerm: text(row.utm_term),
+    fbclid: text(row.fbclid),
+    gclid: text(row.gclid),
     page: text(row.page),
     leadStatus: "New",
     foundingSpot,
@@ -119,13 +121,27 @@ function mapRpcLead(data: unknown, foundingCount: number): SaveResult {
   };
 }
 
+/** True when PostgREST has not picked up the click-id arguments yet. */
+export function isMissingClickIdFunction(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const row = error as { code?: unknown; message?: unknown };
+  const code = typeof row.code === "string" ? row.code : "";
+  const message = typeof row.message === "string" ? row.message.toLowerCase() : "";
+  if (code === "PGRST202") return true;
+  return (
+    message.includes("p_fbclid") ||
+    message.includes("p_gclid") ||
+    message.includes("could not find the function")
+  );
+}
+
 export function createSupabaseStore(): LeadStore {
   const supabase = getSupabaseAdmin();
 
   return {
     kind: "supabase",
     async save(input: LeadInput): Promise<SaveResult> {
-      const { data, error } = await supabase.rpc("submit_lead", {
+      const args = {
         p_name: input.name,
         p_company: input.company,
         p_email: input.email,
@@ -141,7 +157,19 @@ export function createSupabaseStore(): LeadStore {
         p_utm_content: input.utmContent,
         p_utm_term: input.utmTerm,
         p_page: input.page,
-      });
+      };
+      const hasClickId = Boolean(input.fbclid || input.gclid);
+      let { data, error } = await supabase.rpc(
+        "submit_lead",
+        hasClickId ? { ...args, p_fbclid: input.fbclid ?? null, p_gclid: input.gclid ?? null } : args,
+      );
+
+      if (error && hasClickId && isMissingClickIdFunction(error)) {
+        console.error(
+          "submit_lead has no fbclid or gclid argument yet. Apply supabase/migrations/20261204120000_lead_click_ids.sql. The lead was saved without click ids.",
+        );
+        ({ data, error } = await supabase.rpc("submit_lead", args));
+      }
 
       if (error) {
         logSupabaseKeyDiagnostic();

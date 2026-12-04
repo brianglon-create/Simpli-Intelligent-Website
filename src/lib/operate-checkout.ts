@@ -133,8 +133,33 @@ export function checkOrderTotalUsd(seats: number): number {
   return CHECK_SEAT_PRICE_USD * seats;
 }
 
+const CHECKOUT_SOURCE_KEYS = new Set([
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "fbclid",
+  "gclid",
+]);
+
+function checkoutSource(source?: Record<string, string>): Record<string, string> {
+  const next: Record<string, string> = {};
+  if (source) {
+    for (const [key, value] of Object.entries(source)) {
+      if (!CHECKOUT_SOURCE_KEYS.has(key)) continue;
+      const trimmed = value.trim().slice(0, 200);
+      if (!trimmed) continue;
+      next[key] = trimmed;
+    }
+  }
+  if (!next.utm_source) next.utm_source = "site";
+  return next;
+}
+
 export function validateCheckOrder(
   input: CheckOrderInput,
+  source?: Record<string, string>,
 ): { ok: true; body: CheckOrderBody } | { ok: false; fields: Record<string, string> } {
   const fields: Record<string, string> = {};
   const firstName = input.firstName.trim();
@@ -185,7 +210,7 @@ export function validateCheckOrder(
       contact: { firstName, lastName, email, phone },
       companyName,
       billingAddress,
-      source: { utm_source: "site" },
+      source: checkoutSource(source),
     },
   };
 }
