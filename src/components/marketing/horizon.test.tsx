@@ -29,7 +29,7 @@ describe("Horizon landing", () => {
     expect(screen.queryByText(/this page does not list accepted file types/i)).not.toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /already a simpli check customer/i }),
-    ).toHaveAttribute("href", "mailto:hello@simpliintelligent.com");
+    ).toHaveAttribute("href", "/contact?product=archive");
     expect(screen.getAllByText(/10 years of hands-on industry experience/i).length).toBeGreaterThan(0);
     expect(screen.queryByText(/north star/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/\bBrian\b/)).not.toBeInTheDocument();
@@ -43,7 +43,7 @@ describe("Horizon landing", () => {
     expect(screen.getByText(/not something you can use today/i)).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /get simpli archive/i }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole("link", { name: /get simpli check/i }).length).toBeGreaterThan(0);
-    expect(screen.getByRole("button", { name: /send me launch updates/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /send me product updates/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /help me bring my narratives/i })).toBeInTheDocument();
     expect(screen.queryByText(/\bAI\b/)).not.toBeInTheDocument();
     expect(screen.queryByText(/office staff/i)).not.toBeInTheDocument();

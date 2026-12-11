@@ -84,7 +84,7 @@ describe("Simpli Intelligent homepage", () => {
   it("uses the shared contact email beside the signup form", () => {
     render(<Home />);
 
-    expect(screen.getByRole("button", { name: /send me launch updates/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /send me product updates/i })).toBeInTheDocument();
     expect(
       screen.getAllByRole("link", { name: SITE.contactEmail }).length,
     ).toBeGreaterThan(0);

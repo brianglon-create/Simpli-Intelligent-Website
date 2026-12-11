@@ -23,6 +23,10 @@ function productName(product: OrderProduct): string {
   return product === "simpli_archive" ? "Simpli Archive" : "Simpli Check";
 }
 
+export function orderContactHref(product: OrderProduct): string {
+  return product === "simpli_archive" ? "/contact?product=archive" : "/contact?product=check";
+}
+
 export function failureMessage(product: OrderProduct, kind: OrderFailureKind): string {
   const name = productName(product);
   if (kind === "network") {
@@ -214,7 +218,7 @@ export function OrderForm({ product }: { product: OrderProduct }) {
 
       {product === "simpli_check" && seats === "more" ? (
         <p className="text-base leading-relaxed text-navy">
-          <Link href="/#contact" className="font-semibold text-blue underline-offset-2 hover:underline">
+          <Link href={orderContactHref(product)} className="font-semibold text-blue underline-offset-2 hover:underline">
             Contact us for 5 or more inspectors
           </Link>
         </p>
@@ -372,7 +376,7 @@ export function OrderForm({ product }: { product: OrderProduct }) {
           {unavailable ? (
             <p className="text-sm text-danger" role="alert">
               {productName(product)} checkout isn&apos;t available yet. Please{" "}
-              <Link href="/#contact" className="font-semibold underline-offset-2 hover:underline">
+              <Link href={orderContactHref(product)} className="font-semibold underline-offset-2 hover:underline">
                 contact us
               </Link>
               .
@@ -381,7 +385,7 @@ export function OrderForm({ product }: { product: OrderProduct }) {
           {subscribed && product === "simpli_archive" ? (
             <p className="text-sm text-danger" role="alert">
               Your company already has Simpli Check or Simpli Archive.{" "}
-              <Link href="/#contact" className="font-semibold underline-offset-2 hover:underline">
+              <Link href={orderContactHref(product)} className="font-semibold underline-offset-2 hover:underline">
                 Contact us
               </Link>{" "}
               to add Simpli Archive to your account.
@@ -394,7 +398,7 @@ export function OrderForm({ product }: { product: OrderProduct }) {
                 Sign in
               </a>{" "}
               or{" "}
-              <Link href="/#contact" className="font-semibold underline-offset-2 hover:underline">
+              <Link href={orderContactHref(product)} className="font-semibold underline-offset-2 hover:underline">
                 contact us
               </Link>
               .
@@ -403,7 +407,7 @@ export function OrderForm({ product }: { product: OrderProduct }) {
           {pendingOrder ? (
             <p className="text-sm text-danger" role="alert">
               An unpaid order is already waiting. Check your email for the order link, or{" "}
-              <Link href="/#contact" className="font-semibold underline-offset-2 hover:underline">
+              <Link href={orderContactHref(product)} className="font-semibold underline-offset-2 hover:underline">
                 contact us
               </Link>
               .

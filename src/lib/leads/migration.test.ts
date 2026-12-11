@@ -60,4 +60,23 @@ describe("Supabase leads migration", () => {
     expect(added).toContain("pg_advisory_xact_lock");
     expect(added).not.toContain("lib:");
   });
+
+  it("adds contact inquiries without replacing submit_lead", () => {
+    const added = readFileSync(
+      path.join(process.cwd(), "supabase/migrations/20261211190000_contact_inquiries.sql"),
+      "utf8",
+    );
+    expect(added).toContain("add column if not exists first_name text");
+    expect(added).toContain("add column if not exists last_name text");
+    expect(added).toContain("add column if not exists phone text");
+    expect(added).toContain("create table if not exists public.lead_inquiries");
+    expect(added).toContain("drop constraint if exists leads_consent_check");
+    expect(added).toContain("'general'");
+    expect(added).toContain("enable row level security");
+    expect(added).toContain("revoke all on public.lead_inquiries from public, anon, authenticated");
+    expect(added).toContain("grant select, insert on public.lead_inquiries to service_role");
+    expect(added).not.toContain("create or replace function");
+    expect(added).not.toContain("submit_lead");
+    expect(added).not.toContain("pg_advisory_xact_lock");
+  });
 });

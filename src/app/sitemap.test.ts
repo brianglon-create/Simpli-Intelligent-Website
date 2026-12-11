@@ -11,6 +11,7 @@ describe("sitemap", () => {
       "https://simpliintelligent.com/check",
       "https://simpliintelligent.com/operate",
       "https://simpliintelligent.com/reach",
+      "https://simpliintelligent.com/contact",
       "https://simpliintelligent.com/legal",
       "https://simpliintelligent.com/legal/terms",
       "https://simpliintelligent.com/legal/check-schedule",

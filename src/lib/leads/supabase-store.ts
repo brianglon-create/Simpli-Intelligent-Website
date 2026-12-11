@@ -10,11 +10,11 @@ import {
   priceForSpot,
 } from "@/lib/leads/founding";
 import {
-  PRODUCT_INTERESTS,
-  type Interest,
+  STORED_PRODUCT_INTERESTS,
   type LeadInput,
   type LeadStore,
   type SaveResult,
+  type StoredInterest,
   type StoredLead,
 } from "@/lib/leads/types";
 
@@ -57,10 +57,10 @@ function text(value: unknown): string | null {
   return trimmed ? trimmed : null;
 }
 
-function isInterest(value: unknown): value is Interest {
+function isInterest(value: unknown): value is StoredInterest {
   return (
     typeof value === "string" &&
-    (PRODUCT_INTERESTS as readonly string[]).includes(value)
+    (STORED_PRODUCT_INTERESTS as readonly string[]).includes(value)
   );
 }
 

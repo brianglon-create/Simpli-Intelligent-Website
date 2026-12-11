@@ -8,6 +8,11 @@ export const PRODUCT_INTERESTS = [
 
 export type Interest = (typeof PRODUCT_INTERESTS)[number];
 
+/** `general` is a contact-only snapshot. Public forms never submit it. */
+export const STORED_PRODUCT_INTERESTS = [...PRODUCT_INTERESTS, "general"] as const;
+
+export type StoredInterest = (typeof STORED_PRODUCT_INTERESTS)[number];
+
 export const LEAD_STATUSES = [
   "New",
   "Researching",
@@ -40,7 +45,8 @@ export type LeadInput = {
   page: string | null;
 };
 
-export type StoredLead = LeadInput & {
+export type StoredLead = Omit<LeadInput, "productInterest"> & {
+  productInterest: StoredInterest;
   id: string;
   createdAt: string;
   leadStatus: LeadStatus;
@@ -52,7 +58,7 @@ export type SaveResult =
       ok: true;
       duplicate: boolean;
       upgraded: boolean;
-      previousInterest: Interest | null;
+      previousInterest: StoredInterest | null;
       lead: StoredLead;
       foundingCount: number;
       pendingAlerts: number[];

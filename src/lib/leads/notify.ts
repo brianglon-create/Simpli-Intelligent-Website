@@ -11,7 +11,11 @@ import { logLeadEvent } from "@/lib/leads/log";
 import { formatIndianapolis } from "@/lib/datetime";
 import { EMAIL_ONLY_NAME, sourceFormKind } from "@/lib/leads/form-kind";
 import { foundingSpotLabel } from "@/lib/leads/founding";
-import type { Interest, StoredLead } from "@/lib/leads/types";
+import {
+  CONTACT_PRODUCT_LABEL,
+  type ContactProduct,
+} from "@/lib/leads/contact-products";
+import type { Interest, StoredInterest, StoredLead } from "@/lib/leads/types";
 import {
   CHECK_PRICE_LINE,
   FOUNDER_FOLLOW_UP,
@@ -41,12 +45,13 @@ export type NotifyResult = {
   reason?: "email_unconfigured" | "email_failed";
 };
 
-const interestLabel: Record<Interest, string> = {
+const interestLabel: Record<StoredInterest, string> = {
   archive: "Simpli Archive",
   check: "Simpli Check",
   both: "Simpli Archive and Simpli Check",
   operate: "Simpli Operate",
   reach: "Simpli Reach",
+  general: "General inquiry",
 };
 
 function clean(value: string | number | null | undefined): string {
@@ -63,7 +68,7 @@ export function signupNotification(args: {
   lead: StoredLead;
   duplicate: boolean;
   upgraded: boolean;
-  previousInterest: Interest | null;
+  previousInterest: StoredInterest | null;
   foundingCount: number;
   /** When this form was submitted. Defaults to the lead's original signup time. */
   submittedAt?: Date | string;
@@ -158,6 +163,70 @@ export function thresholdNotification(
   };
 }
 
+export function contactReceipt(args: { to: string; firstName: string }): OutboundEmail {
+  const first = args.firstName.trim();
+  return {
+    to: args.to,
+    replyTo: SITE.contactEmail,
+    subject: "We received your message",
+    purpose: "confirmation",
+    text: [
+      first ? `Hi ${first},` : "Hi,",
+      "",
+      `We received your message to ${SITE.name}.`,
+      "",
+      `You can reach us at ${SITE.contactEmail}.`,
+      "",
+      SITE.brandLine,
+      mailingAddress(),
+      SITE.contactEmail,
+      SITE.url,
+    ].join("\n"),
+  };
+}
+
+export function contactNotification(args: {
+  firstName: string;
+  lastName: string;
+  businessName: string | null;
+  email: string;
+  phone: string | null;
+  products: readonly ContactProduct[];
+  message: string | null;
+  page: string | null;
+  submittedAt: Date;
+  repeat: boolean;
+  optedIn: boolean;
+  consentOnFile: boolean;
+}): OutboundEmail {
+  const name = `${args.firstName} ${args.lastName}`.trim();
+  const products = args.products.map((product) => CONTACT_PRODUCT_LABEL[product]).join(", ");
+  return {
+    to: leadNotifyEmails(),
+    subject: args.repeat ? `Repeat contact: ${name}` : `New contact: ${name}`,
+    purpose: "notify",
+    text: [
+      args.repeat
+        ? "Repeat contact inquiry. This email is already on the list. No new lead was created."
+        : "A new contact inquiry was sent from simpliintelligent.com.",
+      "",
+      line("First name", args.firstName),
+      line("Last name", args.lastName),
+      line("Business", args.businessName),
+      line("Email", args.email),
+      line("Phone", args.phone),
+      line("Products", products || null),
+      line("Message", args.message),
+      line("Page", args.page),
+      line("Submitted", formatIndianapolis(args.submittedAt)),
+      line("Marketing email opt-in", args.optedIn ? "Yes" : "No"),
+      line("Marketing consent on file", args.consentOnFile ? "Yes" : "No"),
+      "",
+      "This form does not buy a product.",
+    ].join("\n"),
+  };
+}
+
 function greeting(name: string): string {
   if (name === EMAIL_ONLY_NAME) return "Hi,";
   const first = name.split(" ")[0]?.trim();
@@ -166,6 +235,13 @@ function greeting(name: string): string {
 
 export function leadConfirmation(lead: StoredLead): OutboundEmail {
   const kind = sourceFormKind(lead.source);
+  if (kind === "contact") {
+    const first = lead.name.split(" ")[0]?.trim() ?? "";
+    return contactReceipt({
+      to: lead.email,
+      firstName: first === "Email" ? "" : first,
+    });
+  }
   const lines = [
     greeting(lead.name),
     "",
@@ -205,11 +281,17 @@ export function leadConfirmation(lead: StoredLead): OutboundEmail {
       "You're on the list for Simpli Operate. We'll write when there is a public next step.",
       NOT_A_PURCHASE,
     );
-  } else {
+  } else if (lead.productInterest === "reach") {
     lines.push(
       "",
       "You're on the list for Simpli Reach. We'll write when there is a public next step.",
       NOT_A_PURCHASE,
+    );
+  } else {
+    lines.push(
+      "",
+      "We received your message.",
+      `You can reach us at ${SITE.contactEmail}.`,
     );
   }
 

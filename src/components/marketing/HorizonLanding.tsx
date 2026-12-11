@@ -1,3 +1,4 @@
+import { ProductContactLink } from "@/components/ProductContactLink";
 import { ArchiveAddonContact } from "@/components/ArchiveAddonContact";
 import { CheckoutLink } from "@/components/CheckoutLink";
 import { Countdown } from "@/components/Countdown";
@@ -73,6 +74,9 @@ export function HorizonLanding() {
           </p>
           <Countdown />
           <ProductButtons />
+          <p className="mt-4">
+            <ProductContactLink product="archive" />
+          </p>
         </div>
       </section>
 
@@ -273,7 +277,7 @@ export function HorizonLanding() {
         </p>
       </Section>
 
-      <Section id="updates" title="Send me launch updates" tone="white">
+      <Section id="updates" title="Get product updates" tone="white">
         <EmailUpdatesForm page="/horizon" product="both" />
       </Section>
 

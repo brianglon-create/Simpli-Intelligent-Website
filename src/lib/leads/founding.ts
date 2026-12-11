@@ -1,4 +1,4 @@
-import type { FoundingSnapshot, Interest } from "@/lib/leads/types";
+import type { FoundingSnapshot, Interest, StoredInterest } from "@/lib/leads/types";
 
 export const FOUNDING_CAP = 100;
 export const TIER_49_CAP = 50;
@@ -71,7 +71,7 @@ export function pendingAlerts(
 
 export function decideSignup(
   count: number,
-  existing: { productInterest: Interest; foundingSpot: number | null } | null,
+  existing: { productInterest: StoredInterest; foundingSpot: number | null } | null,
   interest: Interest,
 ): FoundingDecision {
   const wants = wantsFounding(interest);

@@ -200,7 +200,7 @@ export type ParseResult =
 
 const HONEYPOT_KEYS = ["si_extra", "hp_token"] as const;
 
-function isHoneypot(raw: unknown): boolean {
+export function honeypotFilled(raw: unknown): boolean {
   if (!raw || typeof raw !== "object") return false;
   const record = raw as Record<string, unknown>;
   return HONEYPOT_KEYS.some((key) => {
@@ -233,7 +233,7 @@ function requestSchema(raw: unknown) {
 }
 
 export function parseLead(raw: unknown): ParseResult {
-  if (isHoneypot(raw)) return { ok: true, honeypot: true };
+  if (honeypotFilled(raw)) return { ok: true, honeypot: true };
   const parsed = requestSchema(raw).safeParse(raw);
   if (!parsed.success) {
     return { ok: false, fields: fieldErrors(parsed.error) };

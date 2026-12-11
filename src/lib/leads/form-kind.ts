@@ -2,6 +2,7 @@
 export const FORM_SOURCE = {
   updates: "form:updates",
   migration: "form:migration",
+  contact: "form:contact",
 } as const;
 
 export type PublicFormKind = keyof typeof FORM_SOURCE;
@@ -31,6 +32,9 @@ export function sourceFormKind(source: string | null): PublicFormKind | null {
     source.startsWith(`${FORM_SOURCE.migration}|`)
   ) {
     return "migration";
+  }
+  if (source === FORM_SOURCE.contact || source.startsWith(`${FORM_SOURCE.contact}|`)) {
+    return "contact";
   }
   return null;
 }

@@ -22,6 +22,7 @@ export const NAV_LINKS = [
   { href: "/archive", label: "Simpli Archive" },
   { href: "/horizon", label: "Horizon" },
   { href: "/check#pricing", label: "Pricing" },
+  { href: "/contact", label: "Contact" },
 ] as const;
 
 export const FOOTER_LINKS = [
@@ -30,6 +31,7 @@ export const FOOTER_LINKS = [
   { href: "/horizon", label: "Horizon" },
   { href: "/operate", label: "Operate" },
   { href: "/reach", label: "Reach" },
+  { href: "/contact", label: "Contact" },
   { href: "/legal/privacy", label: "Privacy" },
   { href: "/legal", label: "Legal" },
 ] as const;
