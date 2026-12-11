@@ -1,3 +1,4 @@
+import { ProductContactLink } from "@/components/ProductContactLink";
 import { Advantages } from "@/components/Advantages";
 import { CheckHeadline } from "@/components/CheckHeadline";
 import { ArchiveAddonContact } from "@/components/ArchiveAddonContact";
@@ -32,7 +33,6 @@ import {
   CHECK_STEPS,
 } from "@/lib/offers";
 import { checkShot } from "@/lib/check-shots";
-import { SITE } from "@/lib/site";
 
 const buyClass = `${primaryButtonClass} w-full justify-center sm:w-auto`;
 const secondaryClass = `${secondaryButtonClass} w-full justify-center sm:w-auto`;
@@ -60,6 +60,9 @@ export function CheckLanding() {
             </a>
           </div>
           <p className="mt-4 text-base font-medium text-navy">{CHECK_PRICE_LINE}</p>
+          <p className="mt-3">
+            <ProductContactLink product="check" />
+          </p>
           <figure className="mx-auto mt-8 max-w-3xl">
             <ProductShot shot={checkShot("03")} sizes="(min-width: 768px) 720px, 100vw" />
             <figcaption className="mt-3 text-sm leading-relaxed text-muted">
@@ -264,17 +267,21 @@ export function CheckLanding() {
           <CheckoutLink href={CHECK_ORDER_PATH} className={onNavyClass}>
             Get Simpli Check
           </CheckoutLink>
-          <a href={`mailto:${SITE.contactEmail}`} className="text-base font-semibold text-white underline-offset-2 hover:underline">
-            Questions? {SITE.contactEmail}
+          <a href="/contact?product=check" className="text-base font-semibold text-white underline-offset-2 hover:underline">
+            Have questions? Contact us
           </a>
         </div>
       </Section>
 
-      <Section id="updates" title="Send me launch updates" tone="white" accent="check">
+      <Section id="updates" title="Get Simpli Check updates" tone="white" accent="check">
         <p className="mb-8 max-w-xl text-base leading-relaxed text-muted">
-          Email only. We&apos;ll send a link to this page. No calendar booking.
+          News about Simpli Check. This signup does not buy the product.
         </p>
-        <EmailUpdatesForm page="/check" product="check" />
+        <EmailUpdatesForm
+          page="/check"
+          product="check"
+          submitLabel="Send me Simpli Check updates"
+        />
       </Section>
     </>
   );

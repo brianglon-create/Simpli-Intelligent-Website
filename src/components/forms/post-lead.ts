@@ -35,10 +35,11 @@ export function campaignFields() {
 
 export async function postLead(
   payload: Record<string, unknown>,
+  path = "/api/lead",
 ): Promise<LeadPostResult> {
   const fallback = `We couldn't save that. Email ${SITE.contactEmail} and we'll add you manually.`;
   try {
-    const response = await fetch("/api/lead", {
+    const response = await fetch(path, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

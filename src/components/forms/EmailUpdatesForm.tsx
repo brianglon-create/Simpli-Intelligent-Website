@@ -19,10 +19,12 @@ export function EmailUpdatesForm({
   page,
   product,
   id = "updates",
+  submitLabel = "Send me product updates",
 }: {
   page: string;
   product: Interest;
   id?: string;
+  submitLabel?: string;
 }) {
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
@@ -138,7 +140,7 @@ export function EmailUpdatesForm({
         </p>
       ) : null}
       <button type="submit" className={`${primaryButtonClass} w-full sm:w-auto`} disabled={pending}>
-        {pending ? "Sending..." : "Send me launch updates"}
+        {pending ? "Sending..." : submitLabel}
       </button>
     </form>
   );

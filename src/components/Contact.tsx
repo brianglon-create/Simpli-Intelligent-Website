@@ -16,7 +16,7 @@ export function Contact() {
             id="contact-heading"
             className="font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl"
           >
-            Get updates.
+            Get product updates.
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-muted">
             Send your email for updates about Simpli Check and Simpli Archive.

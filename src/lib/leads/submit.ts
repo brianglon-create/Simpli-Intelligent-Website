@@ -171,7 +171,10 @@ export async function submitLead(
       ok: true,
       duplicate: saved.duplicate,
       upgraded: saved.upgraded,
-      interest: saved.lead.productInterest,
+      interest:
+        saved.lead.productInterest === "general"
+          ? parsed.lead.productInterest
+          : saved.lead.productInterest,
       foundingSpot: saved.lead.foundingSpot,
       foundingPrice: priceForSpot(saved.lead.foundingSpot),
       foundingClosed: closed,

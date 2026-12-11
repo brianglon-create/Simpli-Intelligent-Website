@@ -5,7 +5,8 @@ export type LeadLogEvent =
   | "lead.rate_limited"
   | "lead.origin_rejected"
   | "lead.email_failed"
-  | "lead.repeat_update_failed";
+  | "lead.repeat_update_failed"
+  | "lead.save_failed";
 
 const PURPOSES = new Set(["notify", "confirmation", "threshold"]);
 
@@ -39,7 +40,11 @@ export function logLeadEvent(event: LeadLogEvent, fields: LeadLogFields = {}): v
   if (fields.code && /^[A-Za-z0-9_]{1,32}$/.test(fields.code)) record.code = fields.code;
 
   const line = JSON.stringify(record);
-  if (event === "lead.email_failed" || event === "lead.repeat_update_failed") {
+  if (
+    event === "lead.email_failed" ||
+    event === "lead.repeat_update_failed" ||
+    event === "lead.save_failed"
+  ) {
     console.error(line);
     return;
   }

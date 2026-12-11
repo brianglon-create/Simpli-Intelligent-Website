@@ -1,3 +1,4 @@
+import { ProductContactLink } from "@/components/ProductContactLink";
 import { ArchiveAddonContact } from "@/components/ArchiveAddonContact";
 import { CheckoutLink } from "@/components/CheckoutLink";
 import { Countdown } from "@/components/Countdown";
@@ -47,6 +48,9 @@ export function ArchiveLanding() {
               How to export from Horizon
             </a>
           </div>
+          <p className="mt-4">
+            <ProductContactLink product="archive" />
+          </p>
           <p className="mt-4 text-base font-medium text-navy">{ARCHIVE_STANDALONE_PRICE}</p>
         </div>
       </section>
@@ -115,11 +119,15 @@ export function ArchiveLanding() {
         <FaqList items={ARCHIVE_FAQS} />
       </Section>
 
-      <Section id="updates" title="Send me launch updates" tone="white" accent="archive">
+      <Section id="updates" title="Get Simpli Archive updates" tone="white" accent="archive">
         <p className="mb-8 max-w-xl text-base leading-relaxed text-muted">
-          Email only. No calendar booking.
+          News about Simpli Archive. This signup does not buy the product.
         </p>
-        <EmailUpdatesForm page="/archive" product="archive" />
+        <EmailUpdatesForm
+          page="/archive"
+          product="archive"
+          submitLabel="Send me Simpli Archive updates"
+        />
       </Section>
     </>
   );

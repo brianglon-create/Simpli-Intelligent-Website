@@ -1,3 +1,4 @@
+import { ProductContactLink } from "@/components/ProductContactLink";
 import { Lockup } from "@/components/brand/Lockup";
 import { LeadForm } from "@/components/LeadForm";
 import { Section } from "@/components/Section";
@@ -26,6 +27,9 @@ export function ComingSoonLanding({
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
             It is not open for customers yet. Join the list and we will write to
             you when there is a public next step.
+          </p>
+          <p className="mt-6">
+            <ProductContactLink product={interest} />
           </p>
         </div>
       </section>

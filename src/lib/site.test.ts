@@ -31,6 +31,7 @@ describe("site configuration", () => {
       "/archive",
       "/horizon",
       "/check#pricing",
+      "/contact",
     ]);
   });
 });

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { CheckOrderForm, failureMessage, OrderForm } from "@/components/check/CheckOrderForm";
+import { CheckOrderForm, failureMessage, OrderForm, orderContactHref } from "@/components/check/CheckOrderForm";
 import { ArchiveLanding } from "@/components/marketing/ArchiveLanding";
 import { CheckLanding } from "@/components/marketing/CheckLanding";
 
@@ -25,7 +25,7 @@ describe("Check order form", () => {
     await user.click(screen.getByRole("button", { name: "5+" }));
     expect(screen.getByRole("link", { name: /contact us for 5 or more inspectors/i })).toHaveAttribute(
       "href",
-      "/#contact",
+      "/contact?product=check",
     );
     expect(screen.queryByRole("button", { name: "Continue" })).not.toBeInTheDocument();
     expect(screen.queryByText(/\$49 ×/)).not.toBeInTheDocument();
@@ -77,7 +77,9 @@ describe("buy buttons", () => {
     }
     expect(
       screen.getByRole("link", { name: /already a simpli check customer\? contact us to add simpli archive/i }),
-    ).toHaveAttribute("href", "mailto:hello@simpliintelligent.com");
+    ).toHaveAttribute("href", "/contact?product=archive");
+    expect(orderContactHref("simpli_archive")).toBe("/contact?product=archive");
+    expect(orderContactHref("simpli_check")).toBe("/contact?product=check");
     expect(screen.queryByText(/not connected on this draft/i)).not.toBeInTheDocument();
   });
 
@@ -90,7 +92,7 @@ describe("buy buttons", () => {
     }
     expect(
       screen.getByRole("link", { name: /already a simpli check customer\? contact us to add simpli archive/i }),
-    ).toHaveAttribute("href", "mailto:hello@simpliintelligent.com");
+    ).toHaveAttribute("href", "/contact?product=archive");
     expect(screen.queryByText(/checkout is not connected/i)).not.toBeInTheDocument();
   });
 });
