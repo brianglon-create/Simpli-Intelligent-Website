@@ -3,9 +3,13 @@ import {
   foundingSnapshot,
   pendingAlerts,
 } from "@/lib/leads/founding";
+import { mergeRepeatSubmission } from "@/lib/leads/repeat";
 import type { LeadStore, SaveResult, StoredLead } from "@/lib/leads/types";
 
-export function createMemoryStore(): LeadStore {
+export function createMemoryStore(): LeadStore & {
+  count(): number;
+  find(email: string): StoredLead | undefined;
+} {
   const leads = new Map<string, StoredLead>();
   let count = 0;
   const sent = new Set<number>();
@@ -21,7 +25,9 @@ export function createMemoryStore(): LeadStore {
   };
 
   return {
-    kind: "memory",
+    kind: "memory" as const,
+    count: () => leads.size,
+    find: (email: string) => leads.get(email.trim().toLowerCase()),
     save(input) {
       return lock((): SaveResult => {
         const existing = leads.get(input.email) ?? null;
@@ -38,12 +44,14 @@ export function createMemoryStore(): LeadStore {
         const alerts = () => pendingAlerts(count, [...sent]);
 
         if (decision.action === "duplicate" && existing) {
+          const lead = mergeRepeatSubmission(existing, input);
+          leads.set(input.email, lead);
           return {
             ok: true,
             duplicate: true,
             upgraded: false,
             previousInterest: null,
-            lead: existing,
+            lead,
             foundingCount: count,
             pendingAlerts: alerts(),
           };

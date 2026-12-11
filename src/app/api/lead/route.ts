@@ -1,5 +1,6 @@
 import { logServerError } from "@/lib/leads/error-log";
 import { logSupabaseKeyDiagnostic } from "@/lib/leads/key-diagnostic";
+import { logLeadEvent } from "@/lib/leads/log";
 import { submitLead } from "@/lib/leads/submit";
 import { clientAddress, rateLimit } from "@/lib/leads/rate-limit";
 import { SITE } from "@/lib/site";
@@ -20,10 +21,12 @@ function sameOrigin(request: Request): boolean {
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) {
+    logLeadEvent("lead.origin_rejected");
     return Response.json({ ok: false, error: "origin" }, { status: 403 });
   }
 
   if (!rateLimit(clientAddress(request))) {
+    logLeadEvent("lead.rate_limited");
     return Response.json(
       {
         ok: false,

@@ -2,6 +2,8 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { supabaseServiceKey, supabaseUrl } from "@/lib/env";
 import { logServerError } from "@/lib/leads/error-log";
 import { logSupabaseKeyDiagnostic } from "@/lib/leads/key-diagnostic";
+import { logLeadEvent } from "@/lib/leads/log";
+import { mergeRepeatSubmission, repeatRowPatch } from "@/lib/leads/repeat";
 import {
   foundingSnapshot,
   pendingAlerts,
@@ -151,9 +153,36 @@ export function createSupabaseStore(): LeadStore {
 
       const saved = mapRpcLead(data, 0);
       if (!saved.ok) return saved;
+
+      let lead = saved.lead;
+      if (saved.duplicate) {
+        // submit_lead leaves the existing row untouched on a duplicate.
+        // Write the latest inquiry onto that row. No second lead is inserted.
+        lead = mergeRepeatSubmission(saved.lead, input);
+        try {
+          const { data: updated, error: updateError } = await supabase
+            .from("leads")
+            .update(repeatRowPatch(lead))
+            .eq("id", lead.id)
+            .select("id");
+          if (updateError) {
+            const code =
+              updateError && typeof updateError === "object" && "code" in updateError
+                ? String((updateError as { code?: unknown }).code ?? "")
+                : "";
+            logLeadEvent("lead.repeat_update_failed", { code: code || "unknown" });
+          } else if (!updated?.length) {
+            logLeadEvent("lead.repeat_update_failed", { code: "no_row" });
+          }
+        } catch {
+          logLeadEvent("lead.repeat_update_failed", { code: "exception" });
+        }
+      }
+
       const sent = await this.sentAlerts();
       return {
         ...saved,
+        lead,
         pendingAlerts: pendingAlerts(saved.foundingCount, sent),
       };
     },

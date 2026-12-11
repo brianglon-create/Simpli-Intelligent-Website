@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/lead/route";
 import { createMemoryStore } from "@/lib/leads/memory-store";
 import { resetRateLimitForTests } from "@/lib/leads/rate-limit";
@@ -38,9 +38,33 @@ describe("POST /api/lead", () => {
   });
 
   it("rejects a cross-origin post", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     setLeadStoreForTests(createMemoryStore());
     const response = await post(valid, { origin: "https://evil.example" });
     expect(response.status).toBe(403);
+    const text = warn.mock.calls.flat().join(" ");
+    expect(text).toContain('{"event":"lead.origin_rejected"}');
+    expect(text).not.toContain("evil.example");
+    expect(text).not.toContain("jane@example.com");
+    expect(text).not.toContain("Jane");
+    warn.mockRestore();
+  });
+
+  it("logs a rate limit without the form", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    setLeadStoreForTests(createMemoryStore());
+    for (let index = 0; index < 8; index += 1) {
+      const response = await post({ ...valid, email: `rate${index}@example.com` });
+      expect(response.status).toBe(200);
+    }
+    const blocked = await post({ ...valid, email: "blocked@example.com" });
+    expect(blocked.status).toBe(429);
+    const text = warn.mock.calls.flat().join(" ");
+    expect(text).toContain('{"event":"lead.rate_limited"}');
+    expect(text).not.toContain("blocked@example.com");
+    expect(text).not.toContain("rate0@example.com");
+    expect(text).not.toContain("Jane");
+    warn.mockRestore();
   });
 
   it("saves a same-origin signup", async () => {

@@ -198,10 +198,15 @@ export type ParseResult =
   | { ok: true; honeypot: false; lead: LeadInput }
   | { ok: false; fields: Record<string, string> };
 
+const HONEYPOT_KEYS = ["si_extra", "hp_token"] as const;
+
 function isHoneypot(raw: unknown): boolean {
   if (!raw || typeof raw !== "object") return false;
-  const token = (raw as { hp_token?: unknown }).hp_token;
-  return typeof token === "string" && token.trim() !== "";
+  const record = raw as Record<string, unknown>;
+  return HONEYPOT_KEYS.some((key) => {
+    const token = record[key];
+    return typeof token === "string" && token.trim() !== "";
+  });
 }
 
 export function fieldErrors(error: z.ZodError): Record<string, string> {

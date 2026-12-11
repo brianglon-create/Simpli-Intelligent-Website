@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { PersonalFollowUp } from "@/components/PersonalFollowUp";
 import { inputClass, primaryButtonClass } from "@/components/classes";
+import { HoneypotField, honeypotValue } from "@/components/forms/HoneypotField";
 import { campaignFields, postLead } from "@/components/forms/post-lead";
 import type { Interest } from "@/lib/leads/types";
 import { REGION_GROUPS } from "@/lib/regions";
@@ -47,9 +48,7 @@ export function MigrationHelpForm({
       interest: product,
       consent,
       page,
-      hp_token:
-        (event.currentTarget.elements.namedItem("hp_token") as HTMLInputElement | null)
-          ?.value ?? "",
+      si_extra: honeypotValue(event.currentTarget),
       ...campaignFields(),
     });
     setPending(false);
@@ -81,10 +80,7 @@ export function MigrationHelpForm({
       noValidate
       aria-busy={pending}
     >
-      <div className="absolute left-[-10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
-        <label htmlFor={`${id}-hp`}>Company website</label>
-        <input id={`${id}-hp`} name="hp_token" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
-      </div>
+      <HoneypotField formId={id} />
 
       <Field id={`${id}-name`} label="Name" error={errors.name}>
         <input

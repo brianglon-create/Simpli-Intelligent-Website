@@ -1,6 +1,7 @@
 import { canSendEmail } from "@/lib/env";
 import { logServerError } from "@/lib/leads/error-log";
 import { logSupabaseKeyDiagnostic } from "@/lib/leads/key-diagnostic";
+import { logLeadEvent } from "@/lib/leads/log";
 import { pendingAlerts, priceForSpot } from "@/lib/leads/founding";
 import {
   leadConfirmation,
@@ -84,6 +85,7 @@ export async function submitLead(
   }
 
   if (parsed.honeypot) {
+    logLeadEvent("lead.honeypot", { page: pageOf(raw) });
     const interest = isInterest((raw as { interest?: unknown })?.interest)
       ? (raw as { interest: Interest }).interest
       : "archive";
@@ -126,10 +128,7 @@ export async function submitLead(
 
   if (!saved.ok) {
     logSupabaseKeyDiagnostic();
-    console.error("Lead was not stored", {
-      email: parsed.lead.email,
-      interest: parsed.lead.productInterest,
-    });
+    console.error("Lead was not stored");
     return {
       status: 503,
       body: {
@@ -140,18 +139,26 @@ export async function submitLead(
     };
   }
 
-  let notified = false;
+  if (saved.duplicate) {
+    logLeadEvent("lead.repeat", { page: parsed.lead.page });
+  } else if (!saved.upgraded) {
+    logLeadEvent("lead.new", { page: parsed.lead.page });
+  }
+
+  const submittedAt = saved.duplicate ? new Date() : saved.lead.createdAt;
+  const internal = await send(
+    signupNotification({
+      lead: saved.lead,
+      duplicate: saved.duplicate,
+      upgraded: saved.upgraded,
+      previousInterest: saved.previousInterest,
+      foundingCount: saved.foundingCount,
+      submittedAt,
+      submittedInterest: parsed.lead.productInterest,
+    }),
+  );
+  const notified = internal.sent;
   if (!saved.duplicate) {
-    const brian = await send(
-      signupNotification({
-        lead: saved.lead,
-        duplicate: false,
-        upgraded: saved.upgraded,
-        previousInterest: saved.previousInterest,
-        foundingCount: saved.foundingCount,
-      }),
-    );
-    notified = brian.sent;
     await send(leadConfirmation(saved.lead));
   }
 
@@ -174,3 +181,9 @@ export async function submitLead(
 }
 
 export { readFoundingStatus };
+
+function pageOf(raw: unknown): string | null {
+  if (!raw || typeof raw !== "object") return null;
+  const page = (raw as { page?: unknown }).page;
+  return typeof page === "string" ? page : null;
+}
