@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  leadNotifyEmail,
+  leadNotifyEmails,
   normalizeSupabaseUrl,
   resetSupabaseUrlWarningForTests,
   supabaseUrl,
@@ -84,5 +86,37 @@ describe("supabaseUrl", () => {
     expect(text).not.toMatch(/supersecret/);
     expect(error).toHaveBeenCalledTimes(1);
     error.mockRestore();
+  });
+});
+
+describe("lead notify recipients", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("adds hello@ once beside a single configured inbox", () => {
+    vi.stubEnv("LEAD_NOTIFY_EMAIL", "brian@simpliintelligent.com");
+    expect(leadNotifyEmails()).toEqual([
+      "brian@simpliintelligent.com",
+      "hello@simpliintelligent.com",
+    ]);
+    expect(leadNotifyEmail()).toBe("brian@simpliintelligent.com");
+  });
+
+  it("drops repeated addresses in a comma-separated list", () => {
+    vi.stubEnv(
+      "LEAD_NOTIFY_EMAIL",
+      " brian@simpliintelligent.com, HELLO@simpliintelligent.com, brian@simpliintelligent.com ",
+    );
+    expect(leadNotifyEmails()).toEqual([
+      "brian@simpliintelligent.com",
+      "hello@simpliintelligent.com",
+    ]);
+  });
+
+  it("uses hello@ alone when the variable is unset", () => {
+    vi.stubEnv("LEAD_NOTIFY_EMAIL", "");
+    expect(leadNotifyEmails()).toEqual(["hello@simpliintelligent.com"]);
+    expect(leadNotifyEmail()).toBe("hello@simpliintelligent.com");
   });
 });

@@ -48,6 +48,8 @@ describe("lead schema", () => {
   it("treats a filled honeypot as spam before validation", () => {
     const parsed = parseLead({ hp_token: "http://spam.example", name: "" });
     expect(parsed).toEqual({ ok: true, honeypot: true });
+    const renamed = parseLead({ si_extra: "filled by a browser", name: "" });
+    expect(renamed).toEqual({ ok: true, honeypot: true });
   });
 
   it("stores other software with the name the inspector typed", () => {

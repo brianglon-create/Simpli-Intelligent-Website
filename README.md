@@ -38,7 +38,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Site identity, SEO copy, product listings, and the contact email live in `src/lib/site.ts`.
 
-The public contact address is `hello@simpliintelligent.com` (`SITE.contactEmail` in `src/lib/site.ts`). Signup alerts go to `LEAD_NOTIFY_EMAIL` when that is set, and otherwise to the same address.
+The public contact address is `hello@simpliintelligent.com` (`SITE.contactEmail` in `src/lib/site.ts`). Signup alerts (new and repeat) and founding-spot alerts go to every address in `LEAD_NOTIFY_EMAIL`, plus `hello@simpliintelligent.com`. See Email setup.
 
 Simpli Check buy buttons open `/check/order`. Standalone Simpli Archive buy buttons open `/archive/order`. Both post the order to Operate. The Simpli Archive add-on for existing Simpli Check customers is a contact link, not a checkout. Sign in defaults to `https://app.simpliintelligent.com/sign-in`. Those settings live in `src/lib/checkout.ts`, `src/lib/operate-checkout.ts`, and `.env.example`.
 
@@ -62,8 +62,10 @@ The public site shows one Simpli Check price: $49 per user per month, Early Adop
 
 1. Create a Resend account and verify the sending domain.
 2. Set `RESEND_API_KEY` and `EMAIL_FROM` (the verified from address).
-3. Set `LEAD_NOTIFY_EMAIL` to the inbox that should receive signup and threshold mail.
+3. Optionally set `LEAD_NOTIFY_EMAIL` to the inboxes that should receive signup and threshold mail. Separate addresses with commas. The site sends one message with every address on the To line, always includes `hello@simpliintelligent.com`, and drops duplicates. You do not need to change this variable for hello@ to receive mail. When it is unset, hello@ is the only recipient. Visitor confirmation mail still uses one reply-to address: the first address in the list, or hello@ when the list is empty.
 4. Set `POSTAL_ADDRESS` to the street address that should appear on the privacy page and on confirmation email. CASL and CAN-SPAM expect that address before commercial email goes out.
+
+A repeat submission for an email already in `leads` does not insert another row and does not assign another founding spot. The site updates that row's page, campaign fields, report count, and narrative library size when the new submission includes them, and sets `updated_at` to this submission. Placeholders from the email-only form (`Email signup`, `Not collected`) do not replace a name, business, region, or software already stored. The notify list receives one "Repeat signup" message that says Repeat, names the page, and gives the submission time in America/Indiana/Indianapolis. The visitor does not get a second confirmation. This uses columns that already exist. No new SQL migration is required.
 
 Campaign links should point at `/horizon` and keep their query string, for example `/horizon?utm_source=linkedin&utm_medium=post&utm_campaign=dec15&source=cahpi`. Those values are stored on the lead.
 

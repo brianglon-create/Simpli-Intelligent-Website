@@ -101,6 +101,9 @@ describe("founding spot wording", () => {
       previousInterest: null,
       foundingCount: 1,
     });
+    expect(notice.text).toContain("Submission: New");
+    expect(notice.text).toContain("Page: /horizon");
+    expect(notice.text).toContain("Submitted: Oct 22, 2026, 3:32 PM ET");
     expect(notice.text).toContain("Early Adopter spot: 1 of the first 50 ($49/month)");
     expect(notice.text).toContain("Early Adopter spots claimed: 1");
     expect(notice.text).toContain("Signed up: Oct 22, 2026, 3:32 PM ET");

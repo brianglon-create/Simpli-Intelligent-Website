@@ -91,9 +91,42 @@ export function hasSupabase(): boolean {
   return Boolean(supabaseUrl() && supabaseServiceKey());
 }
 
-/** Inbox for signup notifications and founding-spot alerts. */
+const MAILBOX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Trim, lowercase, and drop duplicates. Invalid or empty entries are skipped. */
+export function normalizeMailboxList(values: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const value of values) {
+    const email = value.trim().toLowerCase();
+    if (!email || email.length > 200 || !MAILBOX.test(email) || seen.has(email)) continue;
+    seen.add(email);
+    out.push(email);
+    if (out.length >= 20) break;
+  }
+  return out;
+}
+
+/**
+ * Inboxes for signup notifications and founding-spot alerts.
+ * `LEAD_NOTIFY_EMAIL` may be one address or a comma-separated list.
+ * hello@simpliintelligent.com is always included, so production does not
+ * need an env change to copy that inbox. Duplicates are removed.
+ * When the variable is unset, hello@ is the only recipient.
+ */
+export function leadNotifyEmails(): string[] {
+  const configured = normalizeMailboxList((read("LEAD_NOTIFY_EMAIL") ?? "").split(","));
+  const hello = SITE.contactEmail.trim().toLowerCase();
+  const base = configured.length > 0 ? configured : [hello];
+  return normalizeMailboxList([...base, hello]);
+}
+
+/**
+ * Single inbox for visitor reply-to and unsubscribe lines.
+ * The first configured notify address, or hello@ when none is set.
+ */
 export function leadNotifyEmail(): string {
-  return read("LEAD_NOTIFY_EMAIL") ?? SITE.contactEmail;
+  return leadNotifyEmails()[0] ?? SITE.contactEmail;
 }
 
 export function emailFrom(): string | undefined {

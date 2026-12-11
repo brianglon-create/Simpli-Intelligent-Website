@@ -2,9 +2,12 @@ import {
   canSendEmail,
   emailFrom,
   leadNotifyEmail,
+  leadNotifyEmails,
   mailingAddress,
+  normalizeMailboxList,
   resendApiKey,
 } from "@/lib/env";
+import { logLeadEvent } from "@/lib/leads/log";
 import { formatIndianapolis } from "@/lib/datetime";
 import { EMAIL_ONLY_NAME, sourceFormKind } from "@/lib/leads/form-kind";
 import { foundingSpotLabel } from "@/lib/leads/founding";
@@ -24,11 +27,13 @@ import {
 import { SITE } from "@/lib/site";
 
 export type OutboundEmail = {
-  to: string;
+  to: string | readonly string[];
   subject: string;
   text: string;
   replyTo?: string;
   headers?: Record<string, string>;
+  /** Log label only. Not sent to Resend. */
+  purpose?: "notify" | "confirmation" | "threshold";
 };
 
 export type NotifyResult = {
@@ -60,18 +65,27 @@ export function signupNotification(args: {
   upgraded: boolean;
   previousInterest: Interest | null;
   foundingCount: number;
+  /** When this form was submitted. Defaults to the lead's original signup time. */
+  submittedAt?: Date | string;
+  /** Interest on this form. Shown when it differs from the stored lead. */
+  submittedInterest?: Interest;
 }): OutboundEmail {
   const { lead } = args;
+  const submittedAt = args.submittedAt ?? lead.createdAt;
   const subject = args.duplicate
     ? `Repeat signup: ${lead.name} (${interestLabel[lead.productInterest]})`
     : `New signup: ${lead.name} (${interestLabel[lead.productInterest]})`;
 
-  const text = [
+  const lines = [
     args.duplicate
-      ? `This email is already on the list. No new ${OFFER_NAME} spot was assigned.`
+      ? `Repeat submission. This email is already on the list. No new lead was created, and no new ${OFFER_NAME} spot was assigned.`
       : args.upgraded
         ? "An existing lead updated their product interest."
         : "A new lead signed up on simpliintelligent.com.",
+    "",
+    line("Submission", args.duplicate ? "Repeat" : args.upgraded ? "Upgrade" : "New"),
+    line("Page", lead.page),
+    line("Submitted", formatIndianapolis(submittedAt)),
     "",
     line("Name", lead.name),
     line("Email", lead.email),
@@ -83,6 +97,11 @@ export function signupNotification(args: {
       "Previous interest",
       args.previousInterest ? interestLabel[args.previousInterest] : null,
     ),
+  ];
+  if (args.submittedInterest && args.submittedInterest !== lead.productInterest) {
+    lines.push(line("Submitted interest", interestLabel[args.submittedInterest]));
+  }
+  lines.push(
     line("Narrative library", lead.narrativeLibrarySize),
     line("Horizon reports (approx.)", lead.reportCount),
     line("Lead status", lead.leadStatus),
@@ -94,16 +113,16 @@ export function signupNotification(args: {
     line("UTM campaign", lead.utmCampaign),
     line("UTM content", lead.utmContent),
     line("UTM term", lead.utmTerm),
-    line("Page", lead.page),
     line("Signed up", formatIndianapolis(lead.createdAt)),
     "",
     "This form does not charge a card.",
-  ].join("\n");
+  );
 
   return {
-    to: leadNotifyEmail(),
+    to: leadNotifyEmails(),
     subject,
-    text,
+    text: lines.join("\n"),
+    purpose: "notify",
   };
 }
 
@@ -126,7 +145,7 @@ export function thresholdNotification(
   }
 
   return {
-    to: leadNotifyEmail(),
+    to: leadNotifyEmails(),
     subject: `Simpli Check ${OFFER_NAME} spots: ${label}`,
     text: [
       `${count} inspectors have claimed a Simpli Check ${OFFER_NAME} spot.`,
@@ -135,6 +154,7 @@ export function thresholdNotification(
       `Sent: ${formatIndianapolis(new Date())}`,
       "This is an automatic alert from simpliintelligent.com.",
     ].join("\n\n"),
+    purpose: "threshold",
   };
 }
 
@@ -234,6 +254,7 @@ export function leadConfirmation(lead: StoredLead): OutboundEmail {
     headers: {
       "List-Unsubscribe": `<mailto:${leadNotifyEmail()}?subject=Unsubscribe>`,
     },
+    purpose: "confirmation",
   };
 }
 
@@ -254,6 +275,14 @@ export async function sendEmail(
   }
 
   const fetchImpl = deps?.fetchImpl ?? fetch;
+  const recipients = normalizeMailboxList(
+    typeof message.to === "string" ? [message.to] : [...message.to],
+  );
+  if (recipients.length === 0) {
+    logLeadEvent("lead.email_failed", { purpose: message.purpose, reason: "recipients" });
+    return { sent: false, reason: "email_failed" };
+  }
+
   try {
     const response = await fetchImpl("https://api.resend.com/emails", {
       method: "POST",
@@ -263,7 +292,7 @@ export async function sendEmail(
       },
       body: JSON.stringify({
         from: emailFrom(),
-        to: [message.to],
+        to: recipients,
         subject: message.subject,
         text: message.text,
         reply_to: message.replyTo,
@@ -271,15 +300,16 @@ export async function sendEmail(
       }),
     });
     if (!response.ok) {
-      console.error("Resend request failed", response.status);
+      logLeadEvent("lead.email_failed", {
+        purpose: message.purpose,
+        reason: "http",
+        status: response.status,
+      });
       return { sent: false, reason: "email_failed" };
     }
     return { sent: true };
-  } catch (error) {
-    console.error(
-      "Resend request errored",
-      error instanceof Error ? error.message : "unknown",
-    );
+  } catch {
+    logLeadEvent("lead.email_failed", { purpose: message.purpose, reason: "network" });
     return { sent: false, reason: "email_failed" };
   }
 }
