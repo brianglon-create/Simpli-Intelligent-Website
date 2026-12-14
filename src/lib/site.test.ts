@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NAV_LINKS, PRODUCTS, SITE } from "@/lib/site";
+import { FOOTER_LINKS, NAV_LINKS, PRODUCTS, SITE } from "@/lib/site";
 
 describe("site configuration", () => {
   it("keeps contact email in a single configurable constant", () => {
@@ -30,8 +30,20 @@ describe("site configuration", () => {
       "/check",
       "/archive",
       "/horizon",
+      "/reach",
       "/check#pricing",
       "/contact",
     ]);
+  });
+
+  it("uses full product names in the footer and header", () => {
+    const labels = FOOTER_LINKS.map((link) => link.label);
+    expect(labels).toEqual(
+      expect.arrayContaining(["Simpli Check", "Simpli Archive", "Simpli Operate", "Simpli Reach"]),
+    );
+    expect(labels).not.toContain("Operate");
+    expect(labels).not.toContain("Reach");
+    expect(NAV_LINKS).toContainEqual({ href: "/reach", label: "Simpli Reach" });
+    expect(NAV_LINKS).toContainEqual({ href: "/horizon", label: "Horizon" });
   });
 });

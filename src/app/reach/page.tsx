@@ -1,29 +1,18 @@
-import { ComingSoonLanding } from "@/components/marketing/ComingSoonLanding";
+import { ReachLanding } from "@/components/marketing/ReachLanding";
 import { SiteFrame } from "@/components/SiteFrame";
 import { pageMetadata } from "@/lib/metadata";
-import { PRODUCTS } from "@/lib/site";
-
-const product = PRODUCTS.find((item) => item.id === "reach");
 
 export const metadata = pageMetadata({
-  title: "Simpli Reach | Coming soon",
+  title: "Simpli Reach | Grow Your Business. Not Your Workload.",
   description:
-    "Simpli Reach is business growth software from Simpli Intelligent. It is in development. Join the list.",
+    "Simpli Reach is coming soon: marketing and growth for small businesses. Create social media posts, graphics, photos, and video, approve everything, and publish to Facebook and Instagram. Get updates.",
   path: "/reach",
 });
 
 export default function ReachPage() {
   return (
     <SiteFrame>
-      <ComingSoonLanding
-        productName="Simpli Reach"
-        description={
-          product?.description ??
-          "A marketing and growth workspace for owner-operated businesses."
-        }
-        interest="reach"
-        page="/reach"
-      />
+      <ReachLanding />
     </SiteFrame>
   );
 }
