@@ -15,6 +15,12 @@ const PRODUCT_LABEL: Record<Interest, string> = {
   reach: "Simpli Reach",
 };
 
+const NEXT_STEP: Partial<Record<Interest, { href: string; label: string }>> = {
+  reach: { href: "/#products", label: "See all Simpli Intelligent products" },
+};
+
+const DEFAULT_NEXT_STEP = { href: "/check", label: "Read about Simpli Check" };
+
 export function EmailUpdatesForm({
   page,
   product,
@@ -57,6 +63,7 @@ export function EmailUpdatesForm({
   }
 
   if (done) {
+    const nextStep = NEXT_STEP[product] ?? DEFAULT_NEXT_STEP;
     return (
       <div id={id} className="scroll-mt-28 max-w-xl border border-border bg-white p-6" role="status">
         <h3 className="font-display text-2xl font-semibold text-navy">
@@ -66,8 +73,8 @@ export function EmailUpdatesForm({
           We&apos;ll email you. This signup does not buy the product.
         </p>
         <p className="mt-4">
-          <a href="/check" className="font-semibold text-blue hover:text-navy">
-            Read about Simpli Check
+          <a href={nextStep.href} className="font-semibold text-blue hover:text-navy">
+            {nextStep.label}
           </a>
         </p>
       </div>
